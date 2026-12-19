@@ -50,19 +50,13 @@ button {
 
 button:disabled {
   opacity: .6;
+  cursor: not-allowed;
 }
 
-.logout {
-  background: #b52b2b;
-}
-
-.blue {
-  background: #1769aa;
-}
-
-.orange {
-  background: #d47700;
-}
+.logout { background: #b52b2b; }
+.blue { background: #1769aa; }
+.orange { background: #d47700; }
+.red { background: #b52b2b; }
 
 video {
   width: 100%;
@@ -117,6 +111,44 @@ th {
   flex: 1;
   min-width: 140px;
 }
+
+.locationBox {
+  background: #f7faf8;
+  border: 1px solid #d8e5dc;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 15px;
+  text-align: left;
+}
+
+.locationBox label {
+  display: block;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.locationBox input,
+.locationBox select {
+  margin-top: 5px;
+}
+
+.smallBtn {
+  width: auto;
+  padding: 7px 12px;
+  font-size: 12px;
+  margin: 2px;
+}
+
+.pendingCount {
+  font-size: 20px;
+  font-weight: bold;
+  color: #087b42;
+}
+
+.note {
+  color: #555;
+  font-size: 13px;
+}
 </style>
 </head>
 
@@ -150,7 +182,74 @@ th {
 
   <h3 id="status">Press Start QR Scan</h3>
 
-  <p>Saved Cartons: <span id="count">0</span></p>
+  <hr>
+
+  <h3 class="sectionTitle">Pending Cartons</h3>
+
+  <p class="pendingCount">
+    Pending: <span id="pendingCount">0</span> / 200
+  </p>
+
+  <p class="note">
+    QR Scan করলে Carton এখানে জমা হবে। Submit করার আগে Google Sheet-এ Save হবে না।
+  </p>
+
+  <div class="tableWrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Carton Number</th>
+          <th>Department</th>
+          <th>Entry Date</th>
+          <th>Disposal Date</th>
+          <th>Description</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody id="pendingRows">
+        <tr><td colspan="6">No pending cartons</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <button class="red" onclick="clearPending()">Clear Pending Cartons</button>
+
+  <!-- LOCATION INFORMATION -->
+  <div class="locationBox">
+
+    <h3 class="sectionTitle">Batch Location Information</h3>
+
+    <label for="rackNumber">6. Rack Number</label>
+    <input id="rackNumber" placeholder="Example: R-01">
+
+    <label for="rackRow">7. Row</label>
+    <select id="rackRow">
+      <option value="">Select Row</option>
+      <option value="Bottom">Bottom</option>
+      <option value="Middle">Middle</option>
+      <option value="Top">Top</option>
+      <option value="All">All</option>
+    </select>
+
+    <label for="storeName">8. Store Name</label>
+    <input id="storeName" placeholder="Example: Store-A">
+
+    <label for="floor">9. Floor</label>
+    <input id="floor" placeholder="Example: Ground Floor / 1st Floor">
+
+  </div>
+
+  <button id="submitBatchBtn" onclick="submitBatch()">
+    Submit All Cartons
+  </button>
+
+  <p id="batchStatus"></p>
+
+  <hr>
+
+  <p>Successfully Saved Cartons: <span id="count">0</span></p>
+
 </div>
 
 <!-- ADMIN DASHBOARD -->
@@ -231,18 +330,22 @@ th {
     <table>
       <thead>
         <tr>
-          <th>Carton</th>
+          <th>Carton Number</th>
           <th>Department</th>
           <th>Entry Date</th>
           <th>Disposal Date</th>
           <th>Description</th>
+          <th>Rack Number</th>
+          <th>Row</th>
+          <th>Store Name</th>
+          <th>Floor</th>
           <th>Scanned By</th>
-          <th>Time</th>
+          <th>Scan Time</th>
         </tr>
       </thead>
 
       <tbody id="scanRows">
-        <tr><td colspan="7">No records</td></tr>
+        <tr><td colspan="11">No records</td></tr>
       </tbody>
     </table>
   </div>
@@ -279,7 +382,6 @@ let employeeName = "";
 let userRole = "";
 
 let stream = null;
-let busy = false;
 let lastCode = "";
 let saved = 0;
 
@@ -288,9 +390,16 @@ let requestType = "";
 let requestTimer = null;
 
 let allScanRecords = [];
+let pendingCartons = [];
+let batchSubmitting = false;
 
 // API REQUEST
 function sendRequest(action, fields = {}) {
+
+  if (requestType) {
+    alert("Please wait. Another request is processing.");
+    return false;
+  }
 
   if (requestTimer) clearTimeout(requestTimer);
 
@@ -298,8 +407,11 @@ function sendRequest(action, fields = {}) {
 
   document.getElementById("action").value = action;
   document.getElementById("token").value = authToken;
+  document.getElementById("payload").value = fields.payload || "";
 
   const mapping = {
+    employeeId: "formID",
+    password: "formPassword",
     newID: "formNewID",
     newPassword: "formNewPassword",
     newRole: "formNewRole",
@@ -308,7 +420,8 @@ function sendRequest(action, fields = {}) {
   };
 
   Object.keys(mapping).forEach(key => {
-    document.getElementById(mapping[key]).value = fields[key] || "";
+    document.getElementById(mapping[key]).value =
+      fields[key] || "";
   });
 
   document.getElementById("apiForm").submit();
@@ -318,14 +431,18 @@ function sendRequest(action, fields = {}) {
     if (requestType === action) {
 
       requestType = "";
+      requestTimer = null;
 
-      if (action === "save") busy = false;
-
-      showActionError(action, "No response from server. Please try again.");
+      showActionError(
+        action,
+        "No response from server. Please try again."
+      );
 
     }
 
-  }, 20000);
+  }, 30000);
+
+  return true;
 }
 
 // ERROR MESSAGE
@@ -336,10 +453,11 @@ function showActionError(action, message) {
     document.getElementById("loginBtn").disabled = false;
     document.getElementById("loginStatus").innerText = message;
 
-  } else if (action === "save") {
+  } else if (action === "saveBatch") {
 
-    document.getElementById("status").innerText = message;
-    lastCode = "";
+    batchSubmitting = false;
+    document.getElementById("submitBatchBtn").disabled = false;
+    document.getElementById("batchStatus").innerText = message;
 
   } else if (action === "createUser") {
 
@@ -353,9 +471,13 @@ function showActionError(action, message) {
 
     document.getElementById("userRows").innerText = message;
 
-  } else {
+  } else if (action === "getScans") {
 
     document.getElementById("scanStatus").innerText = message;
+
+  } else {
+
+    document.getElementById("status").innerText = message;
 
   }
 }
@@ -374,15 +496,14 @@ function loginUser() {
     return;
   }
 
-  document.getElementById("formID").value = id;
-  document.getElementById("formPassword").value = pass;
-
   document.getElementById("loginBtn").disabled = true;
-
   document.getElementById("loginStatus").innerText =
     "Checking login...";
 
-  sendRequest("login");
+  sendRequest("login", {
+    employeeId: id,
+    password: pass
+  });
 }
 
 // API RESPONSE
@@ -429,8 +550,6 @@ window.addEventListener("message", function(event) {
       if (userRole === "admin") {
 
         document.getElementById("adminPanel").style.display = "block";
-
-        // Admin requests run one after another
         loadUsers();
 
       } else {
@@ -447,30 +566,46 @@ window.addEventListener("message", function(event) {
     }
   }
 
-  // SAVE RESPONSE
-  else if (action === "save") {
+  // BATCH SAVE RESPONSE
+  else if (action === "saveBatch") {
 
-    busy = false;
+    batchSubmitting = false;
+    document.getElementById("submitBatchBtn").disabled = false;
 
     if (data.ok) {
 
-      saved++;
+      const savedCount = Number(data.savedCount || 0);
+
+      saved += savedCount;
 
       document.getElementById("count").innerText = saved;
 
-      document.getElementById("status").innerText =
-        "Saved: " + data.carton + " | " + data.employee;
+      document.getElementById("batchStatus").innerText =
+        "Successfully saved " + savedCount + " Cartons!";
 
+      document.getElementById("status").innerText =
+        "Batch saved successfully.";
+
+      // Submit সফল হলে Pending List খালি হবে
+      pendingCartons = [];
+      displayPending();
+
+      // নতুন Batch-এর Location-এর জন্য Input খালি
+      document.getElementById("rackNumber").value = "";
+      document.getElementById("rackRow").value = "";
+      document.getElementById("storeName").value = "";
+      document.getElementById("floor").value = "";
+
+      // নতুন Batch-এর QR Scan চালিয়ে যাওয়া যাবে
       lastCode = "";
 
       loadScans();
 
     } else {
 
-      document.getElementById("status").innerText =
+      // Save fail হলে Pending Carton থাকবে
+      document.getElementById("batchStatus").innerText =
         "Save failed: " + (data.error || "Unknown error");
-
-      lastCode = "";
 
     }
   }
@@ -492,7 +627,6 @@ window.addEventListener("message", function(event) {
 
     }
 
-    // Admin-এর employee list response-এর পর records load
     loadScans();
 
   }
@@ -588,7 +722,6 @@ function loadUsers() {
 function displayUsers(users) {
 
   const tbody = document.getElementById("userRows");
-
   tbody.innerHTML = "";
 
   if (!users.length) {
@@ -606,9 +739,7 @@ function displayUsers(users) {
     [user.id, user.role, user.active].forEach(value => {
 
       const td = document.createElement("td");
-
       td.textContent = value || "";
-
       tr.appendChild(td);
 
     });
@@ -673,7 +804,6 @@ function loadScans() {
 function displayScans(records) {
 
   const tbody = document.getElementById("scanRows");
-
   tbody.innerHTML = "";
 
   allScanRecords = records || [];
@@ -684,7 +814,7 @@ function displayScans(records) {
   if (!allScanRecords.length) {
 
     tbody.innerHTML =
-      "<tr><td colspan='7'>No scan records found</td></tr>";
+      "<tr><td colspan='11'>No scan records found</td></tr>";
 
     return;
   }
@@ -693,19 +823,240 @@ function displayScans(records) {
 
     const tr = document.createElement("tr");
 
-    record.forEach(value => {
+    for (let i = 0; i < 11; i++) {
 
       const td = document.createElement("td");
-
-      td.textContent = value || "";
-
+      td.textContent = record[i] || "";
       tr.appendChild(td);
 
-    });
+    }
 
     tbody.appendChild(tr);
 
   });
+}
+
+// ADD CARTON TO PENDING LIST
+function addToPending(lines) {
+
+  if (pendingCartons.length >= 200) {
+
+    document.getElementById("status").innerText =
+      "Maximum 200 Cartons reached. Submit this Batch first.";
+
+    return;
+  }
+
+  const cartonNumber = lines[0];
+
+  const duplicate = pendingCartons.some(item =>
+    String(item.carton).trim().toLowerCase() ===
+    String(cartonNumber).trim().toLowerCase()
+  );
+
+  if (duplicate) {
+
+    document.getElementById("status").innerText =
+      "Already in Pending List: " + cartonNumber;
+
+    return;
+  }
+
+  const carton = {
+
+    carton: lines[0],
+    department: lines[1],
+    entry: lines[2],
+    disposal: lines[3],
+    description: lines.slice(4).join(" "),
+
+    // প্রকৃত QR Scan-এর সময়
+    scanTime: new Date().toISOString()
+
+  };
+
+  pendingCartons.push(carton);
+
+  displayPending();
+
+  document.getElementById("status").innerText =
+    "Added to Pending: " + carton.carton;
+
+  document.getElementById("batchStatus").innerText = "";
+
+}
+
+// DISPLAY PENDING CARTONS
+function displayPending() {
+
+  const tbody = document.getElementById("pendingRows");
+
+  tbody.innerHTML = "";
+
+  document.getElementById("pendingCount").innerText =
+    pendingCartons.length;
+
+  if (!pendingCartons.length) {
+
+    tbody.innerHTML =
+      "<tr><td colspan='6'>No pending cartons</td></tr>";
+
+    return;
+  }
+
+  pendingCartons.forEach((item, index) => {
+
+    const tr = document.createElement("tr");
+
+    const values = [
+      item.carton,
+      item.department,
+      item.entry,
+      item.disposal,
+      item.description
+    ];
+
+    values.forEach(value => {
+
+      const td = document.createElement("td");
+      td.textContent = value || "";
+      tr.appendChild(td);
+
+    });
+
+    const actionTd = document.createElement("td");
+
+    const removeBtn = document.createElement("button");
+
+    removeBtn.textContent = "Remove";
+    removeBtn.className = "red smallBtn";
+
+    removeBtn.onclick = function() {
+      removePending(index);
+    };
+
+    actionTd.appendChild(removeBtn);
+    tr.appendChild(actionTd);
+
+    tbody.appendChild(tr);
+
+  });
+
+}
+
+// REMOVE ONE PENDING CARTON
+function removePending(index) {
+
+  if (batchSubmitting) return;
+
+  pendingCartons.splice(index, 1);
+  displayPending();
+
+}
+
+// CLEAR PENDING
+function clearPending() {
+
+  if (batchSubmitting) return;
+
+  if (!pendingCartons.length) return;
+
+  if (!confirm("Are you sure you want to clear all pending cartons?")) {
+    return;
+  }
+
+  pendingCartons = [];
+  displayPending();
+
+  document.getElementById("batchStatus").innerText =
+    "Pending list cleared.";
+
+  lastCode = "";
+
+}
+
+// SUBMIT ALL CARTONS
+function submitBatch() {
+
+  if (batchSubmitting) return;
+
+  if (requestType) {
+    alert("Please wait for the previous request to finish.");
+    return;
+  }
+
+  if (pendingCartons.length === 0) {
+
+    document.getElementById("batchStatus").innerText =
+      "Please scan Cartons first.";
+
+    return;
+  }
+
+  if (pendingCartons.length > 200) {
+
+    document.getElementById("batchStatus").innerText =
+      "Maximum 200 Cartons allowed.";
+
+    return;
+  }
+
+  const rackNumber =
+    document.getElementById("rackNumber").value.trim();
+
+  const row =
+    document.getElementById("rackRow").value;
+
+  const storeName =
+    document.getElementById("storeName").value.trim();
+
+  const floor =
+    document.getElementById("floor").value.trim();
+
+  if (!rackNumber || !row || !storeName || !floor) {
+
+    document.getElementById("batchStatus").innerText =
+      "Please fill Rack Number, Row, Store Name and Floor.";
+
+    return;
+  }
+
+  if (!confirm(
+    "Submit " + pendingCartons.length +
+    " Cartons with this Location Information?"
+  )) {
+    return;
+  }
+
+  const batchData = {
+
+    cartons: pendingCartons,
+
+    location: {
+      rackNumber: rackNumber,
+      row: row,
+      storeName: storeName,
+      floor: floor
+    }
+
+  };
+
+  batchSubmitting = true;
+
+  document.getElementById("submitBatchBtn").disabled = true;
+
+  document.getElementById("batchStatus").innerText =
+    "Submitting " + pendingCartons.length + " Cartons... Please wait.";
+
+  sendRequest("saveBatch", {
+    payload: JSON.stringify(batchData)
+  });
+
+  if (!requestType) {
+    batchSubmitting = false;
+    document.getElementById("submitBatchBtn").disabled = false;
+  }
+
 }
 
 // COPY ALL RECORDS
@@ -714,18 +1065,21 @@ async function copyAllScans() {
   if (!allScanRecords.length) {
 
     alert("No scan records available!");
-
     return;
   }
 
   const headers = [
-    "Carton",
+    "Carton Number",
     "Department",
     "Entry Date",
     "Disposal Date",
     "Description",
+    "Rack Number",
+    "Row",
+    "Store Name",
+    "Floor",
     "Scanned By",
-    "Time"
+    "Scan Time"
   ];
 
   const rows = [
@@ -749,7 +1103,7 @@ async function copyAllScans() {
 
     await navigator.clipboard.writeText(text);
 
-    alert("All records copied successfully! Now paste in Google Sheets or Excel.");
+    alert("All records copied successfully! Paste in Google Sheets or Excel.");
 
   } catch (error) {
 
@@ -764,25 +1118,27 @@ function downloadExcel() {
   if (!allScanRecords.length) {
 
     alert("No scan records available!");
-
     return;
   }
 
   if (typeof XLSX === "undefined") {
 
     alert("Excel library not loaded. Check your internet connection.");
-
     return;
   }
 
   const headers = [
-    "Carton",
+    "Carton Number",
     "Department",
     "Entry Date",
     "Disposal Date",
     "Description",
+    "Rack Number",
+    "Row",
+    "Store Name",
+    "Floor",
     "Scanned By",
-    "Time"
+    "Scan Time"
   ];
 
   const worksheet = XLSX.utils.aoa_to_sheet([
@@ -796,6 +1152,10 @@ function downloadExcel() {
     {wch: 18},
     {wch: 18},
     {wch: 30},
+    {wch: 16},
+    {wch: 14},
+    {wch: 18},
+    {wch: 18},
     {wch: 18},
     {wch: 22}
   ];
@@ -865,7 +1225,10 @@ function scanQR() {
 
   if (!cameraRunning) return;
 
-  if (video.readyState === video.HAVE_ENOUGH_DATA && !busy) {
+  if (
+    video.readyState === video.HAVE_ENOUGH_DATA &&
+    !batchSubmitting
+  ) {
 
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -875,10 +1238,7 @@ function scanQR() {
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
       const imageData = ctx.getImageData(
-        0,
-        0,
-        canvas.width,
-        canvas.height
+        0, 0, canvas.width, canvas.height
       );
 
       const code = jsQR(
@@ -888,66 +1248,67 @@ function scanQR() {
         {inversionAttempts: "attemptBoth"}
       );
 
-      if (code && code.data !== lastCode) {
+      if (code) {
 
-        const raw = code.data.trim();
-
-        const lines = raw.includes("|")
-          ? raw.split("|").map(x => x.trim())
-          : raw.split(/\r?\n/).map(x => x.trim());
-
-        if (
-          lines.length >= 5 &&
-          lines.slice(0, 5).every(Boolean)
-        ) {
+        if (code.data !== lastCode) {
 
           lastCode = code.data;
 
-          saveCarton(lines);
+          const raw = code.data.trim();
 
+          const lines = raw.includes("|")
+            ? raw.split("|").map(x => x.trim())
+            : raw.split(/\r?\n/).map(x => x.trim());
+
+          if (
+            lines.length >= 5 &&
+            lines.slice(0, 5).every(Boolean)
+          ) {
+
+            addToPending(lines);
+
+          } else {
+
+            document.getElementById("status").innerText =
+              "Invalid QR data. Check QR format.";
+
+          }
         }
+
+      } else {
+
+        // QR Camera থেকে সরালে পরের QR Scan করা যাবে
+        lastCode = "";
+
       }
+
     }
   }
 
-  if (cameraRunning) requestAnimationFrame(scanQR);
-
-}
-
-// SAVE CARTON
-function saveCarton(lines) {
-
-  busy = true;
-
-  const data = {
-
-    carton: lines[0],
-    department: lines[1],
-    entry: lines[2],
-    disposal: lines[3],
-    description: lines.slice(4).join(" ")
-
-  };
-
-  document.getElementById("payload").value =
-    JSON.stringify(data);
-
-  document.getElementById("status").innerText =
-    "Saving: " + data.carton;
-
-  sendRequest("save");
+  if (cameraRunning) {
+    requestAnimationFrame(scanQR);
+  }
 
 }
 
 // LOGOUT
 function logoutUser() {
 
+  if (pendingCartons.length > 0) {
+
+    if (!confirm(
+      "You have " + pendingCartons.length +
+      " unsaved pending Cartons. Logout anyway?"
+    )) {
+      return;
+    }
+
+  }
+
   cameraRunning = false;
 
   if (stream) {
-
     stream.getTracks().forEach(track => track.stop());
-
   }
 
   stream = null;
@@ -956,10 +1317,9 @@ function logoutUser() {
   employeeName = "";
   userRole = "";
 
-  busy = false;
   lastCode = "";
-
   requestType = "";
+  batchSubmitting = false;
 
   if (requestTimer) clearTimeout(requestTimer);
 
@@ -976,20 +1336,36 @@ function logoutUser() {
 
   document.getElementById("loginStatus").innerText = "Logged out";
 
+  document.getElementById("loginBtn").disabled = false;
   document.getElementById("startBtn").style.display = "block";
 
   document.getElementById("count").innerText = "0";
+  document.getElementById("pendingCount").innerText = "0";
 
   document.getElementById("userRows").innerHTML = "";
   document.getElementById("scanRows").innerHTML = "";
+  document.getElementById("pendingRows").innerHTML =
+    "<tr><td colspan='6'>No pending cartons</td></tr>";
 
   document.getElementById("scanStatus").innerText = "";
+  document.getElementById("batchStatus").innerText = "";
+
+  document.getElementById("rackNumber").value = "";
+  document.getElementById("rackRow").value = "";
+  document.getElementById("storeName").value = "";
+  document.getElementById("floor").value = "";
 
   allScanRecords = [];
-
+  pendingCartons = [];
   saved = 0;
 
 }
+
+</script>
+
+</body>
+</html>
+
 
 </script>
 
