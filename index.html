@@ -6,9 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carton QR Scanner</title>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
 <style>
 body{font-family:Arial;background:#f2f4f7;text-align:center;padding:12px;margin:0}
-.panel{max-width:650px;margin:15px auto;background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px #ddd}
+.panel{max-width:900px;margin:15px auto;background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px #ddd}
 input,button,select{width:100%;box-sizing:border-box;padding:12px;margin:7px 0;font-size:16px;border-radius:7px}
 input,select{border:1px solid #bbb}
 button{border:0;background:#087b42;color:white;font-weight:bold;cursor:pointer}
@@ -17,7 +18,7 @@ button:disabled{opacity:.6}
 .blue{background:#1769aa}
 .orange{background:#d47700}
 video{width:100%;border-radius:10px;background:#111}
-#scanner,#adminPanel{display:none}
+#scanner,#adminPanel,#recordsPanel{display:none}
 #status{font-size:16px;margin:15px}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
 th,td{border:1px solid #ddd;padding:7px;word-break:break-word}
@@ -26,6 +27,7 @@ th{background:#087b42;color:white}
 .sectionTitle{background:#edf5ef;padding:10px;border-radius:7px}
 </style>
 </head>
+
 <body>
 
 <h2>Carton QR Scanner</h2>
@@ -41,65 +43,99 @@ th{background:#087b42;color:white}
 <div class="panel" id="scanner">
 <h3 id="welcome"></h3>
 <h4 id="role"></h4>
+
 <button id="startBtn" onclick="startCamera()">Start QR Scan</button>
 <button class="logout" onclick="logoutUser()">Logout</button>
+
 <video id="video" autoplay playsinline muted></video>
 <canvas id="canvas" hidden></canvas>
+
 <h3 id="status">Press Start QR Scan</h3>
 <p>Saved Cartons: <span id="count">0</span></p>
 </div>
 
+<!-- Admin Dashboard -->
 <div class="panel" id="adminPanel">
 <h2>Admin Dashboard</h2>
 
 <h3 class="sectionTitle">Create Employee Account</h3>
 <input id="newID" placeholder="New Employee ID">
 <input id="newPassword" type="password" placeholder="New Password">
+
 <select id="newRole">
 <option value="employee">Employee</option>
 <option value="admin">Admin</option>
 </select>
+
 <button onclick="createEmployee()">Create Account</button>
 <p id="createStatus"></p>
 
 <hr>
+
 <h3 class="sectionTitle">Manage Employees</h3>
 <button class="blue" onclick="loadUsers()">Refresh Employee List</button>
+
 <div class="tableWrap">
 <table>
-<thead><tr><th>Employee ID</th><th>Role</th><th>Status</th></tr></thead>
-<tbody id="userRows"><tr><td colspan="3">No data</td></tr></tbody>
+<thead>
+<tr>
+<th>Employee ID</th>
+<th>Role</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="userRows">
+<tr><td colspan="3">No data</td></tr>
+</tbody>
 </table>
 </div>
 
 <h4>Update Employee</h4>
-<input id="targetID" placeholder="Employee ID">
+<input id="targetID" placeholder="Employee ID to update">
 <input id="updatePassword" type="password" placeholder="New Password (optional)">
+
 <select id="updateActive">
 <option value="">Keep Current Status</option>
 <option value="yes">Active</option>
 <option value="no">Inactive</option>
 </select>
+
 <button class="orange" onclick="updateEmployee()">Update Employee</button>
 <p id="updateStatus"></p>
+</div>
 
-<hr>
-<h3 class="sectionTitle">All Scan Records</h3>
+<!-- All logged-in users can see Scanner Records -->
+<div class="panel" id="recordsPanel">
+<h3 class="sectionTitle">All Scanner Records</h3>
+
 <button class="blue" onclick="loadScans()">Refresh Scan Records</button>
 <p id="scanStatus"></p>
+
 <div class="tableWrap">
 <table>
 <thead>
-<tr><th>Carton</th><th>Department</th><th>Entry Date</th><th>Disposal Date</th><th>Description</th><th>Scanned By</th><th>Time</th></tr>
+<tr>
+<th>Carton</th>
+<th>Department</th>
+<th>Entry Date</th>
+<th>Disposal Date</th>
+<th>Description</th>
+<th>Scanned By</th>
+<th>Time</th>
+</tr>
 </thead>
-<tbody id="scanRows"><tr><td colspan="7">No records</td></tr></tbody>
+<tbody id="scanRows">
+<tr><td colspan="7">No records</td></tr>
+</tbody>
 </table>
 </div>
 </div>
 
 <iframe name="apiFrame" id="apiFrame" hidden></iframe>
+
 <form id="apiForm" method="POST" target="apiFrame"
 action="https://script.google.com/macros/s/AKfycbzrEfMfTcn02IZPl1fsdAkXZX1y3mUSE2680xb3XkpGYearVD38H-lxNW4Fx64Zhdzw/exec">
+
 <input type="hidden" name="action" id="action">
 <input type="hidden" name="employeeId" id="formID">
 <input type="hidden" name="password" id="formPassword">
@@ -110,300 +146,452 @@ action="https://script.google.com/macros/s/AKfycbzrEfMfTcn02IZPl1fsdAkXZX1y3mUSE
 <input type="hidden" name="newRole" id="formNewRole">
 <input type="hidden" name="targetID" id="formTargetID">
 <input type="hidden" name="active" id="formActive">
+
 </form>
 
 <script>
-const video=document.getElementById("video");
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d");
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
 
-let authToken="",employeeName="",userRole="",stream=null;
-let busy=false,lastCode="",saved=0,cameraRunning=false;
-let requestType="",requestTimer=null;
+let authToken = "";
+let employeeName = "";
+let userRole = "";
+let stream = null;
+let busy = false;
+let lastCode = "";
+let saved = 0;
+let cameraRunning = false;
+let requestType = "";
+let requestTimer = null;
 
-function sendRequest(action,fields={}){
- if(requestTimer)clearTimeout(requestTimer);
- requestType=action;
- document.getElementById("action").value=action;
- document.getElementById("token").value=authToken;
+function sendRequest(action, fields = {}) {
+  if (requestTimer) clearTimeout(requestTimer);
 
- const mapping={newID:"formNewID",newPassword:"formNewPassword",
- newRole:"formNewRole",targetID:"formTargetID",active:"formActive"};
+  requestType = action;
 
- Object.keys(mapping).forEach(k=>{
-  document.getElementById(mapping[k]).value=fields[k]||"";
- });
+  document.getElementById("action").value = action;
+  document.getElementById("token").value = authToken;
 
- document.getElementById("apiForm").submit();
+  const mapping = {
+    newID: "formNewID",
+    newPassword: "formNewPassword",
+    newRole: "formNewRole",
+    targetID: "formTargetID",
+    active: "formActive"
+  };
 
- requestTimer=setTimeout(()=>{
-  if(requestType===action){
-   requestType="";
-   if(action==="save")busy=false;
-   showError(action,"No response from server. Try again.");
-  }
- },15000);
+  Object.keys(mapping).forEach(key => {
+    document.getElementById(mapping[key]).value = fields[key] || "";
+  });
+
+  document.getElementById("apiForm").submit();
+
+  requestTimer = setTimeout(() => {
+    if (requestType === action) {
+      requestType = "";
+      if (action === "save") busy = false;
+      showActionError(action, "No response from server. Please try again.");
+    }
+  }, 20000);
 }
 
-function showError(action,message){
- if(action==="login"){
-  document.getElementById("loginBtn").disabled=false;
-  document.getElementById("loginStatus").innerText=message;
- }else if(action==="save"){
-  document.getElementById("status").innerText=message;
-  lastCode="";
- }else if(action==="createUser"){
-  document.getElementById("createStatus").innerText=message;
- }else if(action==="updateUser"){
-  document.getElementById("updateStatus").innerText=message;
- }else{
-  document.getElementById("scanStatus").innerText=message;
- }
+function showActionError(action, message) {
+  if (action === "login") {
+    document.getElementById("loginBtn").disabled = false;
+    document.getElementById("loginStatus").innerText = message;
+  } else if (action === "save") {
+    document.getElementById("status").innerText = message;
+    lastCode = "";
+  } else if (action === "createUser") {
+    document.getElementById("createStatus").innerText = message;
+  } else if (action === "updateUser") {
+    document.getElementById("updateStatus").innerText = message;
+  } else if (action === "listUsers") {
+    document.getElementById("userRows").innerText = message;
+  } else {
+    document.getElementById("scanStatus").innerText = message;
+  }
 }
 
-function loginUser(){
- const id=document.getElementById("employeeId").value.trim();
- const pass=document.getElementById("password").value;
- if(!id||!pass){
-  document.getElementById("loginStatus").innerText="Enter ID and Password";
-  return;
- }
- document.getElementById("formID").value=id;
- document.getElementById("formPassword").value=pass;
- document.getElementById("loginBtn").disabled=true;
- document.getElementById("loginStatus").innerText="Checking login...";
- sendRequest("login");
+function loginUser() {
+  const id = document.getElementById("employeeId").value.trim();
+  const pass = document.getElementById("password").value;
+
+  if (!id || !pass) {
+    document.getElementById("loginStatus").innerText = "Enter ID and Password";
+    return;
+  }
+
+  document.getElementById("formID").value = id;
+  document.getElementById("formPassword").value = pass;
+  document.getElementById("loginBtn").disabled = true;
+  document.getElementById("loginStatus").innerText = "Checking login...";
+
+  sendRequest("login");
 }
 
-window.addEventListener("message",function(event){
- const msg=event.data;
- if(!msg||msg.type!=="CARTON_API")return;
- const data=msg.data||{};
- const action=requestType;
- if(!action)return;
+window.addEventListener("message", function(event) {
+  const msg = event.data;
+  if (!msg || msg.type !== "CARTON_API") return;
 
- if(requestTimer)clearTimeout(requestTimer);
- requestTimer=null;
- requestType="";
+  const data = msg.data || {};
+  const action = requestType;
 
- if(action==="login"){
-  document.getElementById("loginBtn").disabled=false;
-  if(data.ok){
-   authToken=data.token;
-   employeeName=data.name;
-   userRole=data.role;
-   document.getElementById("login").style.display="none";
-   document.getElementById("scanner").style.display="block";
-   document.getElementById("welcome").innerText="Welcome, "+employeeName;
-   document.getElementById("role").innerText="Role: "+userRole;
-   document.getElementById("status").innerText="Login successful. Start scanning.";
-   if(userRole==="admin"){
-    document.getElementById("adminPanel").style.display="block";
-    loadUsers();
-   }
-  }else{
-   document.getElementById("loginStatus").innerText=data.error||"Login failed";
+  if (!action) return;
+
+  if (requestTimer) clearTimeout(requestTimer);
+  requestTimer = null;
+  requestType = "";
+
+  if (action === "login") {
+    document.getElementById("loginBtn").disabled = false;
+
+    if (data.ok) {
+      authToken = data.token;
+      employeeName = data.name;
+      userRole = data.role;
+
+      document.getElementById("login").style.display = "none";
+      document.getElementById("scanner").style.display = "block";
+      document.getElementById("recordsPanel").style.display = "block";
+
+      document.getElementById("welcome").innerText =
+        "Welcome, " + employeeName;
+
+      document.getElementById("role").innerText =
+        "Role: " + userRole;
+
+      document.getElementById("status").innerText =
+        "Login successful. Start scanning.";
+
+      if (userRole === "admin") {
+        document.getElementById("adminPanel").style.display = "block";
+        loadUsers();
+      }
+
+      // Admin এবং Employee দুজনেই সব Scanner Record দেখবে
+      loadScans();
+
+    } else {
+      document.getElementById("loginStatus").innerText =
+        data.error || "Login failed";
+    }
   }
- }
 
- else if(action==="save"){
-  busy=false;
-  if(data.ok){
-   saved++;
-   document.getElementById("count").innerText=saved;
-   document.getElementById("status").innerText="Saved: "+data.carton+" | "+data.employee;
-   lastCode="";
-   if(userRole==="admin")loadScans();
-  }else{
-   document.getElementById("status").innerText="Save failed: "+(data.error||"Unknown error");
-   lastCode="";
+  else if (action === "save") {
+    busy = false;
+
+    if (data.ok) {
+      saved++;
+      document.getElementById("count").innerText = saved;
+      document.getElementById("status").innerText =
+        "Saved: " + data.carton + " | " + data.employee;
+
+      lastCode = "";
+      loadScans();
+
+    } else {
+      document.getElementById("status").innerText =
+        "Save failed: " + (data.error || "Unknown error");
+      lastCode = "";
+    }
   }
- }
 
- else if(action==="listUsers"){
-  if(data.ok)displayUsers(data.users||[]);
-  else document.getElementById("userRows").innerHTML="<tr><td colspan='3'></td></tr>";
- }
-
- else if(action==="createUser"){
-  document.getElementById("createStatus").innerText=data.message||data.error||"Done";
-  if(data.ok){
-   document.getElementById("newID").value="";
-   document.getElementById("newPassword").value="";
-   loadUsers();
+  else if (action === "listUsers") {
+    if (data.ok) {
+      displayUsers(data.users || []);
+    } else {
+      document.getElementById("userRows").innerHTML =
+        "<tr><td colspan='3'></td></tr>";
+      document.getElementById("createStatus").innerText =
+        data.error || "Unable to load employees";
+    }
   }
- }
 
- else if(action==="updateUser"){
-  document.getElementById("updateStatus").innerText=data.message||data.error||"Done";
-  if(data.ok){
-   document.getElementById("updatePassword").value="";
-   document.getElementById("updateActive").value="";
-   loadUsers();
+  else if (action === "createUser") {
+    document.getElementById("createStatus").innerText =
+      data.message || data.error || "Done";
+
+    if (data.ok) {
+      document.getElementById("newID").value = "";
+      document.getElementById("newPassword").value = "";
+      loadUsers();
+      loadScans();
+    }
   }
- }
 
- else if(action==="getScans"){
-  if(data.ok)displayScans(data.records||[]);
-  else document.getElementById("scanStatus").innerText=data.error||"Error";
- }
+  else if (action === "updateUser") {
+    document.getElementById("updateStatus").innerText =
+      data.message || data.error || "Done";
+
+    if (data.ok) {
+      document.getElementById("updatePassword").value = "";
+      document.getElementById("updateActive").value = "";
+      loadUsers();
+    }
+  }
+
+  else if (action === "getScans") {
+    if (data.ok) {
+      displayScans(data.records || []);
+    } else {
+      document.getElementById("scanStatus").innerText =
+        data.error || "Error loading records";
+    }
+  }
 });
 
-function createEmployee(){
- if(userRole!=="admin")return;
- const id=document.getElementById("newID").value.trim();
- const pass=document.getElementById("newPassword").value;
- const role=document.getElementById("newRole").value;
- if(!id||!pass){
-  document.getElementById("createStatus").innerText="Enter Employee ID and Password.";
-  return;
- }
- document.getElementById("createStatus").innerText="Creating account...";
- sendRequest("createUser",{newID:id,newPassword:pass,newRole:role});
-}
+function createEmployee() {
+  if (userRole !== "admin") return;
 
-function loadUsers(){
- if(userRole!=="admin")return;
- document.getElementById("userRows").innerHTML="<tr><td colspan='3'>Loading...</td></tr>";
- sendRequest("listUsers");
-}
+  const id = document.getElementById("newID").value.trim();
+  const pass = document.getElementById("newPassword").value;
+  const role = document.getElementById("newRole").value;
 
-function displayUsers(users){
- const tbody=document.getElementById("userRows");
- tbody.innerHTML="";
- if(!users.length){
-  tbody.innerHTML="<tr><td colspan='3'>No employees found</td></tr>";
-  return;
- }
- users.forEach(user=>{
-  const tr=document.createElement("tr");
-  [user.id,user.role,user.active].forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value||"";
-   tr.appendChild(td);
-  });
-  tr.onclick=()=>document.getElementById("targetID").value=user.id;
-  tbody.appendChild(tr);
- });
-}
-
-function updateEmployee(){
- if(userRole!=="admin")return;
- const id=document.getElementById("targetID").value.trim();
- const pass=document.getElementById("updatePassword").value;
- const active=document.getElementById("updateActive").value;
- if(!id){
-  document.getElementById("updateStatus").innerText="Enter Employee ID.";
-  return;
- }
- if(!pass&&!active){
-  document.getElementById("updateStatus").innerText="Enter password or choose status.";
-  return;
- }
- document.getElementById("updateStatus").innerText="Updating...";
- sendRequest("updateUser",{targetID:id,newPassword:pass,active:active});
-}
-
-function loadScans(){
- if(userRole!=="admin")return;
- document.getElementById("scanStatus").innerText="Loading records...";
- sendRequest("getScans");
-}
-
-function displayScans(records){
- const tbody=document.getElementById("scanRows");
- tbody.innerHTML="";
- document.getElementById("scanStatus").innerText="Total records: "+records.length;
- if(!records.length){
-  tbody.innerHTML="<tr><td colspan='7'>No scan records found</td></tr>";
-  return;
- }
- records.forEach(record=>{
-  const tr=document.createElement("tr");
-  record.forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value||"";
-   tr.appendChild(td);
-  });
-  tbody.appendChild(tr);
- });
-}
-
-async function startCamera(){
- if(!authToken)return;
- try{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
-   throw new Error("Open the HTTPS website in Chrome.");
-  stream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:{ideal:"environment"}},audio:false
-  });
-  video.srcObject=stream;
-  await video.play();
-  cameraRunning=true;
-  document.getElementById("startBtn").style.display="none";
-  document.getElementById("status").innerText="Camera ready. Scan QR.";
-  scanQR();
- }catch(error){
-  document.getElementById("status").innerText="Camera Error: "+error.name+" - "+error.message;
- }
-}
-
-function scanQR(){
- if(!cameraRunning)return;
- if(video.readyState===video.HAVE_ENOUGH_DATA&&!busy){
-  canvas.width=video.videoWidth;
-  canvas.height=video.videoHeight;
-  if(canvas.width&&canvas.height){
-   ctx.drawImage(video,0,0,canvas.width,canvas.height);
-   const imageData=ctx.getImageData(0,0,canvas.width,canvas.height);
-   const code=jsQR(imageData.data,imageData.width,imageData.height,{inversionAttempts:"attemptBoth"});
-   if(code&&code.data!==lastCode){
-    const raw=code.data.trim();
-    const lines=raw.includes("|")?raw.split("|").map(x=>x.trim()):raw.split(/\r?\n/).map(x=>x.trim());
-    if(lines.length>=5&&lines.slice(0,5).every(Boolean)){
-     lastCode=code.data;
-     saveCarton(lines);
-    }
-   }
+  if (!id || !pass) {
+    document.getElementById("createStatus").innerText =
+      "Enter Employee ID and Password.";
+    return;
   }
- }
- if(cameraRunning)requestAnimationFrame(scanQR);
+
+  document.getElementById("createStatus").innerText =
+    "Creating account and Scanner Sheet...";
+
+  sendRequest("createUser", {
+    newID: id,
+    newPassword: pass,
+    newRole: role
+  });
 }
 
-function saveCarton(lines){
- busy=true;
- const data={
-  carton:lines[0],department:lines[1],entry:lines[2],
-  disposal:lines[3],description:lines.slice(4).join(" ")
- };
- document.getElementById("payload").value=JSON.stringify(data);
- document.getElementById("status").innerText="Saving: "+data.carton;
- sendRequest("save");
+function loadUsers() {
+  if (userRole !== "admin") return;
+
+  document.getElementById("userRows").innerHTML =
+    "<tr><td colspan='3'>Loading...</td></tr>";
+
+  sendRequest("listUsers");
 }
 
-function logoutUser(){
- cameraRunning=false;
- if(stream)stream.getTracks().forEach(track=>track.stop());
- stream=null;
- authToken="";
- busy=false;
- lastCode="";
- requestType="";
- if(requestTimer)clearTimeout(requestTimer);
- video.srcObject=null;
- document.getElementById("scanner").style.display="none";
- document.getElementById("adminPanel").style.display="none";
- document.getElementById("login").style.display="block";
- document.getElementById("employeeId").value="";
- document.getElementById("password").value="";
- document.getElementById("loginStatus").innerText="Logged out";
- document.getElementById("startBtn").style.display="block";
- document.getElementById("count").innerText="0";
- document.getElementById("userRows").innerHTML="";
- document.getElementById("scanRows").innerHTML="";
- saved=0;
+function displayUsers(users) {
+  const tbody = document.getElementById("userRows");
+  tbody.innerHTML = "";
+
+  if (!users.length) {
+    tbody.innerHTML =
+      "<tr><td colspan='3'>No employees found</td></tr>";
+    return;
+  }
+
+  users.forEach(user => {
+    const tr = document.createElement("tr");
+
+    [user.id, user.role, user.active].forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value || "";
+      tr.appendChild(td);
+    });
+
+    tr.addEventListener("click", () => {
+      document.getElementById("targetID").value = user.id;
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+function updateEmployee() {
+  if (userRole !== "admin") return;
+
+  const id = document.getElementById("targetID").value.trim();
+  const pass = document.getElementById("updatePassword").value;
+  const active = document.getElementById("updateActive").value;
+
+  if (!id) {
+    document.getElementById("updateStatus").innerText =
+      "Enter or select an Employee ID.";
+    return;
+  }
+
+  if (!pass && !active) {
+    document.getElementById("updateStatus").innerText =
+      "Enter a new password or choose a status.";
+    return;
+  }
+
+  document.getElementById("updateStatus").innerText = "Updating...";
+
+  sendRequest("updateUser", {
+    targetID: id,
+    newPassword: pass,
+    active: active
+  });
+}
+
+// সব Login করা User Scanner Records দেখতে পারবে
+function loadScans() {
+  if (!authToken) return;
+
+  document.getElementById("scanStatus").innerText =
+    "Loading records...";
+
+  sendRequest("getScans");
+}
+
+function displayScans(records) {
+  const tbody = document.getElementById("scanRows");
+  tbody.innerHTML = "";
+
+  document.getElementById("scanStatus").innerText =
+    "Total records: " + records.length;
+
+  if (!records.length) {
+    tbody.innerHTML =
+      "<tr><td colspan='7'>No scan records found</td></tr>";
+    return;
+  }
+
+  records.forEach(record => {
+    const tr = document.createElement("tr");
+
+    record.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value || "";
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+async function startCamera() {
+  if (!authToken) return;
+
+  try {
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Open the HTTPS website in Chrome.");
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {facingMode:{ideal:"environment"}},
+      audio: false
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    cameraRunning = true;
+    document.getElementById("startBtn").style.display = "none";
+    document.getElementById("status").innerText =
+      "Camera ready. Scan QR.";
+
+    scanQR();
+
+  } catch (error) {
+    document.getElementById("status").innerText =
+      "Camera Error: " + error.name + " - " + error.message;
+  }
+}
+
+function scanQR() {
+  if (!cameraRunning) return;
+
+  if (video.readyState === video.HAVE_ENOUGH_DATA && !busy) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    if (canvas.width && canvas.height) {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const imageData = ctx.getImageData(
+        0, 0, canvas.width, canvas.height
+      );
+
+      const code = jsQR(
+        imageData.data,
+        imageData.width,
+        imageData.height,
+        {inversionAttempts:"attemptBoth"}
+      );
+
+      if (code && code.data !== lastCode) {
+        const raw = code.data.trim();
+
+        const lines = raw.includes("|")
+          ? raw.split("|").map(x => x.trim())
+          : raw.split(/\r?\n/).map(x => x.trim());
+
+        if (lines.length >= 5 && lines.slice(0, 5).every(Boolean)) {
+          lastCode = code.data;
+          saveCarton(lines);
+        }
+      }
+    }
+  }
+
+  if (cameraRunning) requestAnimationFrame(scanQR);
+}
+
+function saveCarton(lines) {
+  busy = true;
+
+  const data = {
+    carton: lines[0],
+    department: lines[1],
+    entry: lines[2],
+    disposal: lines[3],
+    description: lines.slice(4).join(" ")
+  };
+
+  document.getElementById("payload").value =
+    JSON.stringify(data);
+
+  document.getElementById("status").innerText =
+    "Saving: " + data.carton;
+
+  sendRequest("save");
+}
+
+function logoutUser() {
+  cameraRunning = false;
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+  }
+
+  stream = null;
+  authToken = "";
+  employeeName = "";
+  userRole = "";
+  busy = false;
+  lastCode = "";
+  requestType = "";
+
+  if (requestTimer) clearTimeout(requestTimer);
+
+  video.srcObject = null;
+
+  document.getElementById("scanner").style.display = "none";
+  document.getElementById("adminPanel").style.display = "none";
+  document.getElementById("recordsPanel").style.display = "none";
+  document.getElementById("login").style.display = "block";
+
+  document.getElementById("employeeId").value = "";
+  document.getElementById("password").value = "";
+  document.getElementById("loginStatus").innerText = "Logged out";
+
+  document.getElementById("startBtn").style.display = "block";
+  document.getElementById("count").innerText = "0";
+
+  document.getElementById("userRows").innerHTML = "";
+  document.getElementById("scanRows").innerHTML = "";
+  document.getElementById("scanStatus").innerText = "";
+
+  saved = 0;
 }
 </script>
+
 </body>
 </html>
-
