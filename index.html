@@ -17,7 +17,6 @@ body {
   padding: 12px;
   margin: 0;
 }
-
 .panel {
   max-width: 900px;
   margin: 15px auto;
@@ -26,7 +25,6 @@ body {
   border-radius: 12px;
   box-shadow: 0 2px 8px #ddd;
 }
-
 input, button, select {
   width: 100%;
   box-sizing: border-box;
@@ -35,11 +33,7 @@ input, button, select {
   font-size: 16px;
   border-radius: 7px;
 }
-
-input, select {
-  border: 1px solid #bbb;
-}
-
+input, select { border: 1px solid #bbb; }
 button {
   border: 0;
   background: #087b42;
@@ -47,71 +41,42 @@ button {
   font-weight: bold;
   cursor: pointer;
 }
-
-button:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
-
+button:disabled { opacity: .6; cursor: not-allowed; }
 .logout { background: #b52b2b; }
 .blue { background: #1769aa; }
 .orange { background: #d47700; }
 .red { background: #b52b2b; }
-
 video {
   width: 100%;
   border-radius: 10px;
   background: #111;
 }
-
-#scanner, #adminPanel, #recordsPanel {
-  display: none;
-}
-
-#status {
-  font-size: 16px;
-  margin: 15px;
-}
-
+#scanner, #adminPanel, #recordsPanel { display: none; }
+#status { font-size: 16px; margin: 15px; }
 table {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
   margin-top: 10px;
 }
-
 th, td {
   border: 1px solid #ddd;
   padding: 7px;
   word-break: break-word;
 }
-
-th {
-  background: #087b42;
-  color: white;
-}
-
-.tableWrap {
-  overflow-x: auto;
-}
-
+th { background: #087b42; color: white; }
+.tableWrap { overflow-x: auto; }
 .sectionTitle {
   background: #edf5ef;
   padding: 10px;
   border-radius: 7px;
 }
-
 .actionButtons {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
-
-.actionButtons button {
-  flex: 1;
-  min-width: 140px;
-}
-
+.actionButtons button { flex: 1; min-width: 140px; }
 .locationBox {
   background: #f7faf8;
   border: 1px solid #d8e5dc;
@@ -120,35 +85,24 @@ th {
   margin-top: 15px;
   text-align: left;
 }
-
 .locationBox label {
   display: block;
   font-weight: bold;
   margin-top: 8px;
 }
-
-.locationBox input,
-.locationBox select {
-  margin-top: 5px;
-}
-
+.locationBox input, .locationBox select { margin-top: 5px; }
 .smallBtn {
   width: auto;
   padding: 7px 12px;
   font-size: 12px;
   margin: 2px;
 }
-
 .pendingCount {
   font-size: 20px;
   font-weight: bold;
   color: #087b42;
 }
-
-.note {
-  color: #555;
-  font-size: 13px;
-}
+.note { color: #555; font-size: 13px; }
 </style>
 </head>
 
@@ -159,12 +113,9 @@ th {
 <!-- LOGIN -->
 <div class="panel" id="login">
   <h3>Login</h3>
-
   <input id="employeeId" placeholder="Employee ID">
   <input id="password" type="password" placeholder="Password">
-
   <button id="loginBtn" onclick="loginUser()">Login</button>
-
   <p id="loginStatus">Enter ID and Password</p>
 </div>
 
@@ -206,7 +157,6 @@ th {
           <th>Action</th>
         </tr>
       </thead>
-
       <tbody id="pendingRows">
         <tr><td colspan="6">No pending cartons</td></tr>
       </tbody>
@@ -215,9 +165,7 @@ th {
 
   <button class="red" onclick="clearPending()">Clear Pending Cartons</button>
 
-  <!-- LOCATION INFORMATION -->
   <div class="locationBox">
-
     <h3 class="sectionTitle">Batch Location Information</h3>
 
     <label for="rackNumber">6. Rack Number</label>
@@ -237,7 +185,6 @@ th {
 
     <label for="floor">9. Floor</label>
     <input id="floor" placeholder="Example: Ground Floor / 1st Floor">
-
   </div>
 
   <button id="submitBatchBtn" onclick="submitBatch()">
@@ -249,7 +196,6 @@ th {
   <hr>
 
   <p>Successfully Saved Cartons: <span id="count">0</span></p>
-
 </div>
 
 <!-- ADMIN DASHBOARD -->
@@ -268,7 +214,6 @@ th {
   </select>
 
   <button onclick="createEmployee()">Create Account</button>
-
   <p id="createStatus"></p>
 
   <hr>
@@ -286,7 +231,6 @@ th {
           <th>Status</th>
         </tr>
       </thead>
-
       <tbody id="userRows">
         <tr><td colspan="3">No data</td></tr>
       </tbody>
@@ -296,7 +240,6 @@ th {
   <h4>Update Employee</h4>
 
   <input id="targetID" placeholder="Employee ID to update">
-
   <input id="updatePassword" type="password"
          placeholder="New Password (optional)">
 
@@ -307,9 +250,7 @@ th {
   </select>
 
   <button class="orange" onclick="updateEmployee()">Update Employee</button>
-
   <p id="updateStatus"></p>
-
 </div>
 
 <!-- ALL SCANNER RECORDS -->
@@ -343,13 +284,11 @@ th {
           <th>Scan Time</th>
         </tr>
       </thead>
-
       <tbody id="scanRows">
         <tr><td colspan="11">No records</td></tr>
       </tbody>
     </table>
   </div>
-
 </div>
 
 <!-- API CONNECTION -->
@@ -368,7 +307,6 @@ action="https://script.google.com/macros/s/AKfycbzrEfMfTcn02IZPl1fsdAkXZX1y3mUSE
   <input type="hidden" name="newRole" id="formNewRole">
   <input type="hidden" name="targetID" id="formTargetID">
   <input type="hidden" name="active" id="formActive">
-
 </form>
 
 <script>
@@ -392,6 +330,98 @@ let requestTimer = null;
 let allScanRecords = [];
 let pendingCartons = [];
 let batchSubmitting = false;
+
+// =====================================
+// SCAN SOUND SYSTEM
+// =====================================
+
+let audioContext = null;
+
+// ক্যামেরা চালুর সময় Audio প্রস্তুত করা
+async function unlockAudio() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioCtx) return;
+
+    if (!audioContext) {
+      audioContext = new AudioCtx();
+    }
+
+    if (audioContext.state === "suspended") {
+      await audioContext.resume();
+    }
+
+  } catch (error) {
+    console.log("Audio initialization failed:", error);
+  }
+}
+
+// নতুন Scan এবং Duplicate-এর আলাদা Beep
+function playScanSound(type = "success") {
+
+  try {
+
+    if (!audioContext) return;
+
+    if (audioContext.state !== "running") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    if (type === "duplicate") {
+
+      // Duplicate: নিচু সতর্কতার Sound
+      oscillator.type = "square";
+      oscillator.frequency.setValueAtTime(
+        250, audioContext.currentTime
+      );
+
+      oscillator.frequency.setValueAtTime(
+        180, audioContext.currentTime + 0.12
+      );
+
+      gain.gain.setValueAtTime(
+        0.20, audioContext.currentTime
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001, audioContext.currentTime + 0.30
+      );
+
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.30);
+
+    } else {
+
+      // নতুন Carton: পরিষ্কার ছোট Beep
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(
+        1000, audioContext.currentTime
+      );
+
+      gain.gain.setValueAtTime(
+        0.25, audioContext.currentTime
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001, audioContext.currentTime + 0.18
+      );
+
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.18);
+
+    }
+
+  } catch (error) {
+    console.log("Scan sound error:", error);
+  }
+}
 
 // API REQUEST
 function sendRequest(action, fields = {}) {
@@ -437,7 +467,6 @@ function sendRequest(action, fields = {}) {
         action,
         "No response from server. Please try again."
       );
-
     }
 
   }, 30000);
@@ -478,7 +507,6 @@ function showActionError(action, message) {
   } else {
 
     document.getElementById("status").innerText = message;
-
   }
 }
 
@@ -489,10 +517,8 @@ function loginUser() {
   const pass = document.getElementById("password").value;
 
   if (!id || !pass) {
-
     document.getElementById("loginStatus").innerText =
       "Enter ID and Password";
-
     return;
   }
 
@@ -548,21 +574,16 @@ window.addEventListener("message", function(event) {
         "Login successful. Start scanning.";
 
       if (userRole === "admin") {
-
         document.getElementById("adminPanel").style.display = "block";
         loadUsers();
-
       } else {
-
         loadScans();
-
       }
 
     } else {
 
       document.getElementById("loginStatus").innerText =
         data.error || "Login failed";
-
     }
   }
 
@@ -586,27 +607,23 @@ window.addEventListener("message", function(event) {
       document.getElementById("status").innerText =
         "Batch saved successfully.";
 
-      // Submit সফল হলে Pending List খালি হবে
       pendingCartons = [];
       displayPending();
 
-      // নতুন Batch-এর Location-এর জন্য Input খালি
       document.getElementById("rackNumber").value = "";
       document.getElementById("rackRow").value = "";
       document.getElementById("storeName").value = "";
       document.getElementById("floor").value = "";
 
-      // নতুন Batch-এর QR Scan চালিয়ে যাওয়া যাবে
-      lastCode = "";
+      // lastCode reset করা হচ্ছে না।
+      // একই QR ক্যামেরার সামনে থাকলে আবার যোগ হবে না।
 
       loadScans();
 
     } else {
 
-      // Save fail হলে Pending Carton থাকবে
       document.getElementById("batchStatus").innerText =
         "Save failed: " + (data.error || "Unknown error");
-
     }
   }
 
@@ -624,11 +641,9 @@ window.addEventListener("message", function(event) {
 
       document.getElementById("createStatus").innerText =
         data.error || "Unable to load employees";
-
     }
 
     loadScans();
-
   }
 
   // CREATE USER RESPONSE
@@ -638,12 +653,9 @@ window.addEventListener("message", function(event) {
       data.message || data.error || "Done";
 
     if (data.ok) {
-
       document.getElementById("newID").value = "";
       document.getElementById("newPassword").value = "";
-
       loadUsers();
-
     }
   }
 
@@ -654,12 +666,9 @@ window.addEventListener("message", function(event) {
       data.message || data.error || "Done";
 
     if (data.ok) {
-
       document.getElementById("updatePassword").value = "";
       document.getElementById("updateActive").value = "";
-
       loadUsers();
-
     }
   }
 
@@ -667,14 +676,10 @@ window.addEventListener("message", function(event) {
   else if (action === "getScans") {
 
     if (data.ok) {
-
       displayScans(data.records || []);
-
     } else {
-
       document.getElementById("scanStatus").innerText =
         data.error || "Error loading records";
-
     }
   }
 
@@ -690,10 +695,8 @@ function createEmployee() {
   const role = document.getElementById("newRole").value;
 
   if (!id || !pass) {
-
     document.getElementById("createStatus").innerText =
       "Enter Employee ID and Password.";
-
     return;
   }
 
@@ -725,10 +728,8 @@ function displayUsers(users) {
   tbody.innerHTML = "";
 
   if (!users.length) {
-
     tbody.innerHTML =
       "<tr><td colspan='3'>No employees found</td></tr>";
-
     return;
   }
 
@@ -737,21 +738,16 @@ function displayUsers(users) {
     const tr = document.createElement("tr");
 
     [user.id, user.role, user.active].forEach(value => {
-
       const td = document.createElement("td");
       td.textContent = value || "";
       tr.appendChild(td);
-
     });
 
     tr.addEventListener("click", () => {
-
       document.getElementById("targetID").value = user.id;
-
     });
 
     tbody.appendChild(tr);
-
   });
 }
 
@@ -765,18 +761,14 @@ function updateEmployee() {
   const active = document.getElementById("updateActive").value;
 
   if (!id) {
-
     document.getElementById("updateStatus").innerText =
       "Enter or select an Employee ID.";
-
     return;
   }
 
   if (!pass && !active) {
-
     document.getElementById("updateStatus").innerText =
       "Enter a new password or choose a status.";
-
     return;
   }
 
@@ -812,10 +804,8 @@ function displayScans(records) {
     "Total records: " + allScanRecords.length;
 
   if (!allScanRecords.length) {
-
     tbody.innerHTML =
       "<tr><td colspan='11'>No scan records found</td></tr>";
-
     return;
   }
 
@@ -824,15 +814,12 @@ function displayScans(records) {
     const tr = document.createElement("tr");
 
     for (let i = 0; i < 11; i++) {
-
       const td = document.createElement("td");
       td.textContent = record[i] || "";
       tr.appendChild(td);
-
     }
 
     tbody.appendChild(tr);
-
   });
 }
 
@@ -847,17 +834,20 @@ function addToPending(lines) {
     return;
   }
 
-  const cartonNumber = lines[0];
+  const cartonNumber = String(lines[0]).trim();
 
+  // Duplicate Check: শুধু বর্তমান Pending Batch
   const duplicate = pendingCartons.some(item =>
     String(item.carton).trim().toLowerCase() ===
-    String(cartonNumber).trim().toLowerCase()
+    cartonNumber.toLowerCase()
   );
 
   if (duplicate) {
 
+    playScanSound("duplicate");
+
     document.getElementById("status").innerText =
-      "Already in Pending List: " + cartonNumber;
+      "DUPLICATE CARTON! Already in Pending List: " + cartonNumber;
 
     return;
   }
@@ -870,12 +860,13 @@ function addToPending(lines) {
     disposal: lines[3],
     description: lines.slice(4).join(" "),
 
-    // প্রকৃত QR Scan-এর সময়
     scanTime: new Date().toISOString()
-
   };
 
   pendingCartons.push(carton);
+
+  // নতুন Carton Scan হলে Success Beep
+  playScanSound("success");
 
   displayPending();
 
@@ -883,7 +874,6 @@ function addToPending(lines) {
     "Added to Pending: " + carton.carton;
 
   document.getElementById("batchStatus").innerText = "";
-
 }
 
 // DISPLAY PENDING CARTONS
@@ -897,10 +887,8 @@ function displayPending() {
     pendingCartons.length;
 
   if (!pendingCartons.length) {
-
     tbody.innerHTML =
       "<tr><td colspan='6'>No pending cartons</td></tr>";
-
     return;
   }
 
@@ -917,17 +905,14 @@ function displayPending() {
     ];
 
     values.forEach(value => {
-
       const td = document.createElement("td");
       td.textContent = value || "";
       tr.appendChild(td);
-
     });
 
     const actionTd = document.createElement("td");
 
     const removeBtn = document.createElement("button");
-
     removeBtn.textContent = "Remove";
     removeBtn.className = "red smallBtn";
 
@@ -939,9 +924,7 @@ function displayPending() {
     tr.appendChild(actionTd);
 
     tbody.appendChild(tr);
-
   });
-
 }
 
 // REMOVE ONE PENDING CARTON
@@ -951,14 +934,12 @@ function removePending(index) {
 
   pendingCartons.splice(index, 1);
   displayPending();
-
 }
 
 // CLEAR PENDING
 function clearPending() {
 
   if (batchSubmitting) return;
-
   if (!pendingCartons.length) return;
 
   if (!confirm("Are you sure you want to clear all pending cartons?")) {
@@ -972,7 +953,6 @@ function clearPending() {
     "Pending list cleared.";
 
   lastCode = "";
-
 }
 
 // SUBMIT ALL CARTONS
@@ -986,18 +966,14 @@ function submitBatch() {
   }
 
   if (pendingCartons.length === 0) {
-
     document.getElementById("batchStatus").innerText =
       "Please scan Cartons first.";
-
     return;
   }
 
   if (pendingCartons.length > 200) {
-
     document.getElementById("batchStatus").innerText =
       "Maximum 200 Cartons allowed.";
-
     return;
   }
 
@@ -1014,10 +990,8 @@ function submitBatch() {
     document.getElementById("floor").value.trim();
 
   if (!rackNumber || !row || !storeName || !floor) {
-
     document.getElementById("batchStatus").innerText =
       "Please fill Rack Number, Row, Store Name and Floor.";
-
     return;
   }
 
@@ -1038,7 +1012,6 @@ function submitBatch() {
       storeName: storeName,
       floor: floor
     }
-
   };
 
   batchSubmitting = true;
@@ -1056,14 +1029,12 @@ function submitBatch() {
     batchSubmitting = false;
     document.getElementById("submitBatchBtn").disabled = false;
   }
-
 }
 
 // COPY ALL RECORDS
 async function copyAllScans() {
 
   if (!allScanRecords.length) {
-
     alert("No scan records available!");
     return;
   }
@@ -1088,27 +1059,18 @@ async function copyAllScans() {
   ];
 
   const text = rows.map(row =>
-
     row.map(value =>
-
       String(value ?? "")
         .replace(/\t/g, " ")
         .replace(/\r?\n/g, " ")
-
     ).join("\t")
-
   ).join("\n");
 
   try {
-
     await navigator.clipboard.writeText(text);
-
     alert("All records copied successfully! Paste in Google Sheets or Excel.");
-
   } catch (error) {
-
     alert("Copy failed. Please use the HTTPS website in Chrome.");
-
   }
 }
 
@@ -1116,13 +1078,11 @@ async function copyAllScans() {
 function downloadExcel() {
 
   if (!allScanRecords.length) {
-
     alert("No scan records available!");
     return;
   }
 
   if (typeof XLSX === "undefined") {
-
     alert("Excel library not loaded. Check your internet connection.");
     return;
   }
@@ -1172,7 +1132,6 @@ function downloadExcel() {
     workbook,
     "Carton_Scanner_Records.xlsx"
   );
-
 }
 
 // START CAMERA
@@ -1182,11 +1141,12 @@ async function startCamera() {
 
   try {
 
+    // মোবাইলের Sound চালু করার অনুমতি প্রস্তুত
+    await unlockAudio();
+
     if (!navigator.mediaDevices ||
         !navigator.mediaDevices.getUserMedia) {
-
       throw new Error("Open the HTTPS website in Chrome.");
-
     }
 
     stream = await navigator.mediaDevices.getUserMedia({
@@ -1196,7 +1156,6 @@ async function startCamera() {
       },
 
       audio: false
-
     });
 
     video.srcObject = stream;
@@ -1216,7 +1175,6 @@ async function startCamera() {
 
     document.getElementById("status").innerText =
       "Camera Error: " + error.name + " - " + error.message;
-
   }
 }
 
@@ -1271,7 +1229,6 @@ function scanQR() {
 
             document.getElementById("status").innerText =
               "Invalid QR data. Check QR format.";
-
           }
         }
 
@@ -1279,16 +1236,13 @@ function scanQR() {
 
         // QR Camera থেকে সরালে পরের QR Scan করা যাবে
         lastCode = "";
-
       }
-
     }
   }
 
   if (cameraRunning) {
     requestAnimationFrame(scanQR);
   }
-
 }
 
 // LOGOUT
@@ -1302,7 +1256,6 @@ function logoutUser() {
     )) {
       return;
     }
-
   }
 
   cameraRunning = false;
@@ -1358,14 +1311,7 @@ function logoutUser() {
   allScanRecords = [];
   pendingCartons = [];
   saved = 0;
-
 }
-
-</script>
-
-</body>
-</html>
-
 
 </script>
 
