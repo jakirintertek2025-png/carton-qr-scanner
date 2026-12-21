@@ -337,7 +337,6 @@ let batchSubmitting = false;
 
 let audioContext = null;
 
-// ক্যামেরা চালুর সময় Audio প্রস্তুত করা
 async function unlockAudio() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -358,7 +357,7 @@ async function unlockAudio() {
 }
 
 // নতুন Carton = একবার মিষ্টি Beep
-// Duplicate = একবার নিচু সতর্কতামূলক Beep
+// Duplicate = একবার ভারী সতর্ক Beep
 function playScanSound(type = "success") {
 
   try {
@@ -369,46 +368,52 @@ function playScanSound(type = "success") {
       audioContext.resume();
     }
 
+    const now = audioContext.currentTime;
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
 
     oscillator.connect(gain);
     gain.connect(audioContext.destination);
 
-    const now = audioContext.currentTime;
-
     if (type === "duplicate") {
 
-      // Duplicate: একবার নিচু সতর্কতামূলক Sound
-      oscillator.type = "triangle";
+      // Duplicate Warning: একবার ভারী সতর্ক Sound
+      oscillator.type = "sawtooth";
 
-      oscillator.frequency.setValueAtTime(320, now);
+      oscillator.frequency.setValueAtTime(300, now);
       oscillator.frequency.exponentialRampToValueAtTime(
-        220, now + 0.22
+        150, now + 0.30
       );
 
-      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.setValueAtTime(0.0001, now);
       gain.gain.exponentialRampToValueAtTime(
-        0.001, now + 0.25
+        0.30, now + 0.025
+      );
+      gain.gain.setValueAtTime(0.30, now + 0.12);
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001, now + 0.35
       );
 
       oscillator.start(now);
-      oscillator.stop(now + 0.25);
+      oscillator.stop(now + 0.36);
 
     } else {
 
-      // নতুন Carton: একবার মিষ্টি ও পরিষ্কার Beep
+      // New Carton: একবার মিষ্টি ও পরিষ্কার Beep
       oscillator.type = "sine";
 
       oscillator.frequency.setValueAtTime(1100, now);
 
-      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.setValueAtTime(0.0001, now);
       gain.gain.exponentialRampToValueAtTime(
-        0.001, now + 0.16
+        0.22, now + 0.02
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001, now + 0.18
       );
 
       oscillator.start(now);
-      oscillator.stop(now + 0.16);
+      oscillator.stop(now + 0.19);
     }
 
   } catch (error) {
@@ -607,9 +612,6 @@ window.addEventListener("message", function(event) {
       document.getElementById("rackRow").value = "";
       document.getElementById("storeName").value = "";
       document.getElementById("floor").value = "";
-
-      // lastCode reset করা হচ্ছে না।
-      // একই QR ক্যামেরার সামনে থাকলে আবার যোগ হবে না।
 
       loadScans();
 
@@ -837,7 +839,7 @@ function addToPending(lines) {
 
   if (duplicate) {
 
-    // প্রতিবার Duplicate Scan হলে একবার সতর্কতামূলক Beep
+    // Duplicate হলে একবার সতর্ক Beep
     playScanSound("duplicate");
 
     document.getElementById("status").innerText =
@@ -859,7 +861,7 @@ function addToPending(lines) {
 
   pendingCartons.push(carton);
 
-  // নতুন Carton Scan হলে একবার Success Beep
+  // নতুন Carton হলে একবার মিষ্টি Beep
   playScanSound("success");
 
   displayPending();
@@ -1135,7 +1137,6 @@ async function startCamera() {
 
   try {
 
-    // মোবাইলের Sound চালু করার অনুমতি প্রস্তুত
     await unlockAudio();
 
     if (!navigator.mediaDevices ||
@@ -1229,7 +1230,6 @@ function scanQR() {
       } else {
 
         // QR Camera থেকে সরালে পরের Scan-এর অনুমতি
-        // একই QR আবার দেখালে আবার Duplicate Sound হবে
         lastCode = "";
       }
     }
