@@ -1,404 +1,1761 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Intertek | Carton QR Scanner</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intertek | Carton QR Scanner</title>
 
-  <!-- Fonts & Icons -->
-  <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="https://cloudflare.com">
+<!-- Google Font & Icons -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-  <!-- QR Scanner & Excel Libraries (আপনার মূল লাইব্রেরি) -->
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://jsdelivr.net"></script>
+<!-- QR Scanner & Excel Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-  <style>
-    :root {
-      --intertek-yellow: #FFC600;
-      --intertek-yellow-hover: #e5b200;
-      --intertek-dark: #111827;
-      --intertek-navy: #1E293B;
-      --bg-light: #F1F5F9;
-      --border-color: #E2E8F0;
-    }
+<style>
+:root {
+  --yellow: #FFC600;
+  --yellow-hover: #E5B200;
+  --dark: #111827;
+  --navy: #1E293B;
+  --light: #F1F5F9;
+  --border: #E2E8F0;
+  --green: #087B42;
+  --red: #DC2626;
+}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', sans-serif;
-    }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+}
 
-    body {
-      background-color: var(--bg-light);
-      color: #1E293B;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+body {
+  background: var(--light);
+  color: #1E293B;
+  min-height: 100vh;
+}
 
-    /* ================= 1. LOGIN PAGE (Glassmorphism) ================= */
-    #login {
-      min-height: 100vh;
-      width: 100%;
-      background: #CBD5E1 url('login-bg.jpg') no-repeat center center;
-      background-size: cover;
-      display: flex;
-      align-items: center;
-      padding: 20px 6%;
-      position: relative;
-    }
+/* ================ LOGIN PAGE ================ */
 
-    .login-card {
-      width: 100%;
-      max-width: 410px;
-      margin-top: 45px;
-      background: rgba(255, 255, 255, 0.28);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      border-radius: 22px;
-      padding: 68px 28px 28px;
-      position: relative;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
-      text-align: center;
-    }
+#login {
+  min-height: 100vh;
+  width: 100%;
+  background:
+    linear-gradient(rgba(15,23,42,.15),rgba(15,23,42,.15)),
+    url("login-bg.jpg") center/cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 45px 7%;
+  position: relative;
+}
 
-    .qr-circle {
-      width: 108px;
-      height: 108px;
-      background: #ffffff;
-      border-radius: 50%;
-      position: absolute;
-      top: -54px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 6px solid #0F172A;
-      box-shadow: 0 0 0 6px var(--intertek-yellow), 0 8px 20px rgba(0, 0, 0, 0.25);
-    }
+.login-card {
+  width: 100%;
+  max-width: 410px;
+  margin-top: 45px;
+  padding: 68px 28px 28px;
+  position: relative;
+  text-align: center;
+  border-radius: 22px;
+  background: rgba(255,255,255,.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 2px solid rgba(255,255,255,.9);
+  box-shadow: 0 18px 45px rgba(0,0,0,.25);
+}
 
-    .qr-circle i {
-      font-size: 52px;
-      color: #0F172A;
-    }
+.qr-circle {
+  position: absolute;
+  width: 108px;
+  height: 108px;
+  top: -54px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #fff;
+  border: 6px solid var(--dark);
+  box-shadow: 0 0 0 6px var(--yellow), 0 8px 20px rgba(0,0,0,.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-    .login-title {
-      font-size: 27px;
-      font-weight: 800;
-      color: #0F172A;
-      margin-bottom: 12px;
-      letter-spacing: -0.4px;
-    }
+.qr-circle i {
+  font-size: 52px;
+  color: var(--dark);
+}
 
-    .yellow-divider {
-      height: 5px;
-      width: 100%;
-      background-color: var(--intertek-yellow);
-      border-radius: 4px;
-      margin-bottom: 24px;
-    }
+.login-title {
+  font-size: 27px;
+  font-weight: 800;
+  color: #0F172A;
+  margin-bottom: 12px;
+}
 
-    .input-box {
-      display: flex;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1.5px solid rgba(255, 255, 255, 0.95);
-      border-radius: 12px;
-      padding: 8px 14px;
-      margin-bottom: 16px;
-      transition: 0.2s;
-    }
+.yellow-divider {
+  height: 5px;
+  width: 100%;
+  background: var(--yellow);
+  border-radius: 5px;
+  margin-bottom: 24px;
+}
 
-    .input-box:focus-within {
-      background: #ffffff;
-      border-color: var(--intertek-yellow);
-    }
+.input-box {
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,.9);
+  border: 1.5px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 8px 14px;
+  margin-bottom: 16px;
+}
 
-    .input-icon {
-      width: 34px;
-      height: 34px;
-      background: #1E293B;
-      color: #ffffff;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      margin-right: 12px;
-      flex-shrink: 0;
-    }
+.input-box:focus-within {
+  border-color: var(--yellow);
+  background: #fff;
+}
 
-    .input-box input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      font-size: 16px;
-      font-weight: 500;
-      color: #0F172A;
-      outline: none;
-      width: 100%;
-    }
+.input-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--navy);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+}
 
-    .toggle-password {
-      color: #1E293B;
-      font-size: 18px;
-      cursor: pointer;
-      padding-left: 8px;
-    }
+.input-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--dark);
+  font-size: 15px;
+  padding: 7px 0;
+}
 
-    .btn-login {
-      width: 100%;
-      background: var(--intertek-yellow);
-      color: #0F172A;
-      border: none;
-      border-radius: 14px;
-      padding: 13px;
-      font-size: 21px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 6px;
-      box-shadow: 0 6px 15px rgba(255, 198, 0, 0.45);
-      transition: 0.2s;
-    }
+.toggle-password {
+  cursor: pointer;
+  padding: 8px;
+  color: var(--navy);
+}
 
-    .btn-login:hover { background: var(--intertek-yellow-hover); }
-    .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
+.btn-login {
+  width: 100%;
+  padding: 13px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--yellow);
+  color: var(--dark);
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 15px rgba(255,198,0,.4);
+}
 
-    #loginStatus {
-      margin-top: 14px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #0F172A;
-      background: rgba(255, 255, 255, 0.72);
-      padding: 6px 12px;
-      border-radius: 8px;
-    }
+.btn-login:hover { background: var(--yellow-hover); }
+.btn-login:disabled { opacity: .6; cursor: not-allowed; }
 
-    /* ================= 2. DASHBOARD & SCANNER ================= */
-    #scanner, #adminPanel, #recordsPanel {
-      display: none;
-    }
+#loginStatus {
+  margin-top: 14px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.8);
+  color: var(--dark);
+  font-size: 13px;
+  font-weight: 600;
+}
 
-    .navbar {
-      background: var(--intertek-dark);
-      color: #fff;
-      padding: 10px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 3px solid var(--intertek-yellow);
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+/* ================ DASHBOARD ================ */
 
-    .brand-area { display: flex; align-items: center; gap: 14px; }
-    .brand-logo { color: var(--intertek-yellow); font-size: 26px; font-weight: 800; line-height: 1; }
-    .brand-logo span { display: block; font-size: 9px; color: #CBD5E1; font-weight: 500; margin-top: 2px; }
-    .nav-title { border-left: 1px solid #334155; padding-left: 14px; }
-    .nav-title h1 { font-size: 16px; font-weight: 700; color: #fff; }
-    .nav-title p { font-size: 11px; color: #94A3B8; }
+#appDashboard {
+  display: none;
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(241,245,249,.91),rgba(241,245,249,.94)),
+    url("login-bg.jpg") center/cover fixed no-repeat;
+}
 
-    .nav-pills { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.navbar {
+  min-height: 68px;
+  padding: 10px 24px;
+  background: var(--dark);
+  color: white;
+  border-bottom: 4px solid var(--yellow);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 
-    .nav-pill {
-      background: #1E293B;
-      border: 1px solid #334155;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+.brand-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
 
-    .pill-green { border-color: #065F46; background: rgba(6, 95, 70, 0.35); color: #34D399; }
-    .dot-green { width: 8px; height: 8px; background: #10B981; border-radius: 50%; display: inline-block; }
+.brand-logo {
+  color: var(--yellow);
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1;
+}
 
-    .btn-logout {
-      background: #EF4444;
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+.brand-logo span {
+  display: block;
+  font-size: 9px;
+  color: #CBD5E1;
+  font-weight: 500;
+  margin-top: 4px;
+}
 
-    .dashboard-container {
-      max-width: 1440px;
-      width: 96%;
-      margin: 18px auto;
-      flex: 1;
-    }
+.nav-title {
+  border-left: 1px solid #475569;
+  padding-left: 14px;
+}
 
-    .top-grid {
-      display: grid;
-      grid-template-columns: 350px 1fr;
-      gap: 18px;
-      margin-bottom: 20px;
-    }
+.nav-title h1 {
+  font-size: 16px;
+  font-weight: 700;
+}
 
-    .card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 16px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-      border: 1px solid var(--border-color);
-      margin-bottom: 18px;
-    }
+.nav-title p {
+  font-size: 11px;
+  color: #94A3B8;
+  margin-top: 3px;
+}
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #F1F5F9;
-      font-weight: 700;
-      font-size: 15px;
-      color: #0F172A;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+.nav-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
-    .badge-yellow {
-      background: #FEF3C7;
-      color: #B45309;
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 700;
-    }
+.nav-pill {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #1E293B;
+  border: 1px solid #334155;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
-    video {
-      width: 100%;
-      border-radius: 10px;
-      background: #1E293B;
-      min-height: 220px;
-      object-fit: cover;
-    }
+.pill-green {
+  color: #34D399;
+  border-color: #065F46;
+  background: rgba(6,95,70,.35);
+}
 
-    .status-banner {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
-      padding: 9px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #0F172A;
-      text-align: center;
-      margin-top: 10px;
-    }
+.dot-green {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+}
 
-    .btn-yellow {
-      background: var(--intertek-yellow);
-      color: #0F172A;
-      font-weight: 700;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      width: 100%;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 10px;
-      transition: 0.2s;
-    }
+.btn-logout {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #EF4444;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
 
-    .btn-yellow:hover { background: var(--intertek-yellow-hover); }
-    .btn-yellow:disabled { opacity: 0.6; cursor: not-allowed; }
+.dashboard-container {
+  width: 96%;
+  max-width: 1440px;
+  margin: 20px auto;
+}
 
-    .btn-light {
-      background: #F8FAFC;
-      border: 1px solid #CBD5E1;
-      color: #334155;
-      padding: 7px 12px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+.dashboard-welcome {
+  background: rgba(255,255,255,.94);
+  border-left: 5px solid var(--yellow);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 7px rgba(0,0,0,.05);
+}
 
-    .btn-light:hover { background: #F1F5F9; }
+.dashboard-welcome h2 {
+  font-size: 19px;
+  color: var(--dark);
+}
 
-    .btn-blue {
-      background: #1D4ED8;
-      color: #fff;
-      border: none;
-      padding: 7px 12px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+.dashboard-welcome p {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #64748B;
+}
 
-    .btn-orange {
-      background: #D97706;
-      color: #fff;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 7px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      margin-top: 8px;
-    }
+.top-grid {
+  display: grid;
+  grid-template-columns: 350px minmax(0,1fr);
+  gap: 18px;
+  align-items: start;
+}
 
-    .smallBtn {
-      background: #DC2626;
-      color: #fff;
-      border: none;
-      padding: 5px 10px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+.card {
+  background: rgba(255,255,255,.97);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 10px rgba(15,23,42,.06);
+}
 
-    /* Tables */
-    .tableWrap { overflow-x: auto; max-height: 260px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
-    th {
-      background: #F8FAFC;
-      text-align: left;
-      padding: 9px 12px;
-      font-weight: 600;
-      color: #475569;
-      border-bottom: 1px solid var(--border-color);
-      position: sticky;
-      top: 0;
-    }
-    td { padding: 9px 12px; border-bottom: 1px solid #F1F5F9; color: #1E293B; }
-    #userRows tr { cursor: pointer; }
-    #userRows tr:hover { background: #FEF9C3; }
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 11px;
+  margin-bottom: 13px;
+  border-bottom: 1px solid #E2E8F0;
+  color: var(--dark);
+  font-size: 15px;
+  font-weight: 800;
+}
 
-    /* Location Box */
-    .locationBox {
-      background: #F8FAFC;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 14px;
-    }
+.badge-yellow {
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #FEF3C7;
+  color: #92400E;
+  font-size: 11px;
+  font-weight: 700;
+}
 
-    .location-title { font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 10px; }
+video {
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  max-height: 420px;
+  object-fit: cover;
+  background: #0F172A;
+  border-radius: 10px;
+}
 
+.status-banner {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #F8FAFC;
+  color: var(--dark);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn-yellow, .btn-light, .btn-blue, .btn-orange, .smallBtn {
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.btn-yellow {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px 16px;
+  background: var(--yellow);
+  color: var(--dark);
+  font-size: 14px;
+}
+
+.btn-yellow:hover { background: var(--yellow-hover); }
+.btn-yellow:disabled { opacity: .6; cursor: not-allowed; }
+
+.btn-light {
+  padding: 8px 12px;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  color: #334155;
+  font-size: 12px;
+}
+
+.btn-blue {
+  padding: 8px 12px;
+  background: #1D4ED8;
+  color: white;
+  font-size: 12px;
+}
+
+.btn-orange {
+  padding: 9px 14px;
+  background: #D97706;
+  color: white;
+  font-size: 13px;
+}
+
+.smallBtn {
+  width: auto;
+  padding: 6px 10px;
+  background: #DC2626;
+  color: white;
+  font-size: 11px;
+}
+
+.btn-red {
+  background: #DC2626;
+  color: white;
+}
+
+.section-title {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-left: 4px solid var(--yellow);
+  border-radius: 6px;
+  background: #FFF9E6;
+  color: var(--dark);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.pendingCount {
+  margin: 8px 0;
+  color: #087B42;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.note {
+  margin: 8px 0 12px;
+  color: #64748B;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* TABLES */
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  max-height: 300px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 12px;
+  background: var(--navy);
+  color: white;
+  text-align: left;
+  font-weight: 700;
+}
+
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #E2E8F0;
+  color: #1E293B;
+}
+
+tbody tr:nth-child(even) { background: #F8FAFC; }
+#userRows tr { cursor: pointer; }
+#userRows tr:hover { background: #FEF3C7; }
+
+/* LOCATION */
+
+.locationBox {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #F8FAFC;
+}
+
+.location-title {
+  margin-bottom: 10px;
+  color: var(--dark);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.locationBox label {
+  display: block;
+  margin-top: 10px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.locationBox input,
+.locationBox select,
+.admin-input,
+.admin-select {
+  width: 100%;
+  margin-top: 5px;
+  padding: 10px 11px;
+  border: 1px solid #CBD5E1;
+  border-radius: 7px;
+  background: white;
+  color: #1E293B;
+  outline: none;
+  font-size: 13px;
+}
+
+.locationBox input:focus,
+.locationBox select:focus,
+.admin-input:focus,
+.admin-select:focus {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 2px rgba(255,198,0,.18);
+}
+
+/* ADMIN & RECORDS */
+
+#adminPanel, #recordsPanel { display: none; }
+
+.actionButtons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.actionButtons button {
+  flex: 1;
+  min-width: 140px;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+}
+
+.status-text {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  padding: 15px;
+  background: #111827;
+  border-top: 3px solid var(--yellow);
+  color: #CBD5E1;
+  text-align: center;
+  font-size: 11px;
+}
+
+.footer strong { color: var(--yellow); }
+
+/* MOBILE */
+
+@media(max-width:850px) {
+  .top-grid { grid-template-columns: 1fr; }
+  .admin-grid { grid-template-columns: 1fr; }
+  #login { justify-content: center; padding: 65px 18px 35px; }
+  .login-card { margin-top: 45px; }
+}
+
+@media(max-width:520px) {
+  .navbar { padding: 12px; }
+  .brand-logo { font-size: 21px; }
+  .nav-title h1 { font-size: 13px; }
+  .nav-pills { width: 100%; }
+  .nav-pill { font-size: 11px; }
+  .dashboard-container { width: 96%; margin: 12px auto; }
+  .card { padding: 12px; }
+  .login-title { font-size: 23px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= LOGIN PAGE ================= -->
+
+<section id="login">
+  <div class="login-card">
+
+    <div class="qr-circle">
+      <i class="fa-solid fa-qrcode"></i>
+    </div>
+
+    <h1 class="login-title">Carton QR Scanner</h1>
+    <div class="yellow-divider"></div>
+
+    <div class="input-box">
+      <span class="input-icon"><i class="fa-solid fa-user"></i></span>
+      <input id="employeeId" type="text" placeholder="Employee ID" autocomplete="username">
+    </div>
+
+    <div class="input-box">
+      <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+      <span class="toggle-password" onclick="togglePassword()">
+        <i id="passwordEye" class="fa-solid fa-eye"></i>
+      </span>
+    </div>
+
+    <button class="btn-login" id="loginBtn" onclick="loginUser()">
+      <i class="fa-solid fa-right-to-bracket"></i> Login
+    </button>
+
+    <p id="loginStatus">Enter ID and Password</p>
+  </div>
+</section>
+
+<!-- ================= DASHBOARD ================= -->
+
+<div id="appDashboard">
+
+  <header class="navbar">
+    <div class="brand-area">
+      <div class="brand-logo">
+        INTERTEK
+        <span>TOTAL QUALITY. ASSURED.</span>
+      </div>
+      <div class="nav-title">
+        <h1>Carton QR Scanner</h1>
+        <p>Warehouse Inventory Management</p>
+      </div>
+    </div>
+
+    <div class="nav-pills">
+      <div class="nav-pill pill-green">
+        <span class="dot-green"></span> System Online
+      </div>
+      <div class="nav-pill">
+        <i class="fa-solid fa-user"></i>
+        <span id="navEmployeeName">User</span>
+      </div>
+      <div class="nav-pill">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span id="navRole">Employee</span>
+      </div>
+      <button class="btn-logout" onclick="logoutUser()">
+        <i class="fa-solid fa-power-off"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard-container">
+
+    <div class="dashboard-welcome">
+      <h2 id="welcome">Welcome</h2>
+      <p id="role">Role: Employee</p>
+    </div>
+
+    <div class="top-grid">
+
+      <!-- QR SCANNER + PENDING -->
+      <section class="card">
+        <div class="card-header">
+          <span><i class="fa-solid fa-qrcode"></i> QR Code Scanner</span>
+          <span class="badge-yellow">Live Scanner</span>
+        </div>
+
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="canvas" hidden></canvas>
+
+        <button class="btn-yellow" id="startBtn" onclick="startCamera()">
+          <i class="fa-solid fa-camera"></i> Start QR Scan
+        </button>
+
+        <div class="status-banner" id="status">
+          Press Start QR Scan
+        </div>
+
+        <div style="margin-top:18px;">
+          <div class="card-header">
+            <span><i class="fa-solid fa-boxes-stacked"></i> Pending Cartons</span>
+            <span class="badge-yellow"><span id="pendingCount">0</span> / 200</span>
+          </div>
+
+          <p class="note">
+            Scanned cartons will remain pending until you submit the batch.
+          </p>
+
+          <div class="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Carton Number</th>
+                  <th>Department</th>
+                  <th>Entry Date</th>
+                  <th>Disposal Date</th>
+                  <th>Description</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="pendingRows">
+                <tr><td colspan="6">No pending cartons</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <button class="btn-yellow btn-red" onclick="clearPending()">
+            <i class="fa-solid fa-trash"></i> Clear Pending Cartons
+          </button>
+        </div>
+      </section>
+
+      <!-- BATCH LOCATION -->
+      <section class="card">
+        <div class="card-header">
+          <span><i class="fa-solid fa-location-dot"></i> Batch Location Information</span>
+          <span class="badge-yellow">Required</span>
+        </div>
+
+        <div class="locationBox">
+          <p class="location-title">Enter storage location for this batch</p>
+
+          <label for="rackNumber">Rack Number</label>
+          <input id="rackNumber" placeholder="Example: R-01">
+
+          <label for="rackRow">Row</label>
+          <select id="rackRow">
+            <option value="">Select Row</option>
+            <option value="Bottom">Bottom</option>
+            <option value="Middle">Middle</option>
+            <option value="Top">Top</option>
+            <option value="All">All</option>
+          </select>
+
+          <label for="storeName">Store Name</label>
+          <input id="storeName" placeholder="Example: Store-A">
+
+          <label for="floor">Floor</label>
+          <input id="floor" placeholder="Example: Ground Floor / 1st Floor">
+        </div>
+
+        <button class="btn-yellow" id="submitBatchBtn" onclick="submitBatch()">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Submit All Cartons
+        </button>
+
+        <p class="status-text" id="batchStatus"></p>
+
+        <div class="status-banner" style="margin-top:18px;">
+          Successfully Saved Cartons:
+          <strong id="count">0</strong>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <section class="card" id="adminPanel">
+      <div class="card-header">
+        <span><i class="fa-solid fa-user-shield"></i> Admin Dashboard</span>
+        <span class="badge-yellow">Administrator</span>
+      </div>
+
+      <div class="admin-grid">
+
+        <div>
+          <h3 class="section-title">Create Employee Account</h3>
+          <input class="admin-input" id="newID" placeholder="New Employee ID">
+          <input class="admin-input" id="newPassword" type="password" placeholder="New Password">
+
+          <select class="admin-select" id="newRole">
+            <option value="employee">Employee</option>
+            <option value="admin">Admin</option>
+          </select>
+
+          <button class="btn-yellow" onclick="createEmployee()">
+            <i class="fa-solid fa-user-plus"></i> Create Account
+          </button>
+          <p class="status-text" id="createStatus"></p>
+        </div>
+
+        <div>
+          <h3 class="section-title">Update Employee</h3>
+          <input class="admin-input" id="targetID" placeholder="Employee ID to update">
+          <input class="admin-input" id="updatePassword" type="password" placeholder="New Password (optional)">
+
+          <select class="admin-select" id="updateActive">
+            <option value="">Keep Current Status</option>
+            <option value="yes">Active</option>
+            <option value="no">Inactive</option>
+          </select>
+
+          <button class="btn-orange" style="width:100%;margin-top:10px;" onclick="updateEmployee()">
+            <i class="fa-solid fa-user-pen"></i> Update Employee
+          </button>
+          <p class="status-text" id="updateStatus"></p>
+        </div>
+
+      </div>
+
+      <div style="margin-top:18px;">
+        <h3 class="section-title">Manage Employees</h3>
+        <button class="btn-blue" onclick="loadUsers()">
+          <i class="fa-solid fa-rotate"></i> Refresh Employee List
+        </button>
+
+        <div class="tableWrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee ID</th>
+                <th>Role</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="userRows">
+              <tr><td colspan="3">No data</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL SCANNER RECORDS -->
+    <section class="card" id="recordsPanel">
+      <div class="card-header">
+        <span><i class="fa-solid fa-clipboard-list"></i> All Scanner Records</span>
+        <span class="badge-yellow">Scan History</span>
+      </div>
+
+      <button class="btn-blue" onclick="loadScans()">
+        <i class="fa-solid fa-rotate"></i> Refresh Scan Records
+      </button>
+
+      <div class="actionButtons">
+        <button class="btn-yellow" onclick="copyAllScans()">
+          <i class="fa-solid fa-copy"></i> Copy All Records
+        </button>
+        <button class="btn-orange" onclick="downloadExcel()">
+          <i class="fa-solid fa-file-excel"></i> Download Excel
+        </button>
+      </div>
+
+      <p class="status-text" id="scanStatus"></p>
+
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Carton Number</th>
+              <th>Department</th>
+              <th>Entry Date</th>
+              <th>Disposal Date</th>
+              <th>Description</th>
+              <th>Rack Number</th>
+              <th>Row</th>
+              <th>Store Name</th>
+              <th>Floor</th>
+              <th>Scanned By</th>
+              <th>Scan Time</th>
+            </tr>
+          </thead>
+          <tbody id="scanRows">
+            <tr><td colspan="11">No records</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <strong>INTERTEK</strong> | TOTAL QUALITY. ASSURED.
+    <br>Carton QR Scanner System
+  </footer>
+</div>
+
+<!-- API CONNECTION -->
+<iframe name="apiFrame" id="apiFrame" hidden></iframe>
+
+<form id="apiForm" method="POST" target="apiFrame"
+action="https://script.google.com/macros/s/AKfycbzrEfMfTcn02IZPl1fsdAkXZX1y3mUSE2680xb3XkpGYearVD38H-lxNW4Fx64Zhdzw/exec">
+
+  <input type="hidden" name="action" id="action">
+  <input type="hidden" name="employeeId" id="formID">
+  <input type="hidden" name="password" id="formPassword">
+  <input type="hidden" name="token" id="token">
+  <input type="hidden" name="payload" id="payload">
+  <input type="hidden" name="newID" id="formNewID">
+  <input type="hidden" name="newPassword" id="formNewPassword">
+  <input type="hidden" name="newRole" id="formNewRole">
+  <input type="hidden" name="targetID" id="formTargetID">
+  <input type="hidden" name="active" id="formActive">
+</form> <script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let authToken = "";
+let employeeName = "";
+let userRole = "";
+let stream = null;
+let lastCode = "";
+let saved = 0;
+let cameraRunning = false;
+let requestType = "";
+let requestTimer = null;
+let allScanRecords = [];
+let pendingCartons = [];
+let batchSubmitting = false;
+let audioContext = null;
+
+// PASSWORD SHOW / HIDE
+function togglePassword() {
+  const input = document.getElementById("password");
+  const eye = document.getElementById("passwordEye");
+
+  if (input.type === "password") {
+    input.type = "text";
+    eye.className = "fa-solid fa-eye-slash";
+  } else {
+    input.type = "password";
+    eye.className = "fa-solid fa-eye";
+  }
+}
+
+// AUDIO SYSTEM
+async function unlockAudio() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!audioContext) audioContext = new AudioCtx();
+
+    if (audioContext.state === "suspended") {
+      await audioContext.resume();
+    }
+  } catch (error) {
+    console.log("Audio initialization failed:", error);
+  }
+}
+
+function playScanSound(type = "success") {
+  try {
+    if (!audioContext) return;
+
+    if (audioContext.state !== "running") {
+      audioContext.resume();
+    }
+
+    const now = audioContext.currentTime;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    if (type === "duplicate") {
+      oscillator.type = "sawtooth";
+      oscillator.frequency.setValueAtTime(300, now);
+      oscillator.frequency.exponentialRampToValueAtTime(150, now + .30);
+
+      gain.gain.setValueAtTime(.0001, now);
+      gain.gain.exponentialRampToValueAtTime(.30, now + .025);
+      gain.gain.setValueAtTime(.30, now + .12);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + .35);
+
+      oscillator.start(now);
+      oscillator.stop(now + .36);
+    } else {
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(1100, now);
+
+      gain.gain.setValueAtTime(.0001, now);
+      gain.gain.exponentialRampToValueAtTime(.22, now + .02);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + .18);
+
+      oscillator.start(now);
+      oscillator.stop(now + .19);
+    }
+  } catch (error) {
+    console.log("Scan sound error:", error);
+  }
+}
+
+// API REQUEST
+function sendRequest(action, fields = {}) {
+  if (requestType) {
+    alert("Please wait. Another request is processing.");
+    return false;
+  }
+
+  if (requestTimer) clearTimeout(requestTimer);
+
+  requestType = action;
+
+  document.getElementById("action").value = action;
+  document.getElementById("token").value = authToken;
+  document.getElementById("payload").value = fields.payload || "";
+
+  const mapping = {
+    employeeId: "formID",
+    password: "formPassword",
+    newID: "formNewID",
+    newPassword: "formNewPassword",
+    newRole: "formNewRole",
+    targetID: "formTargetID",
+    active: "formActive"
+  };
+
+  Object.keys(mapping).forEach(key => {
+    document.getElementById(mapping[key]).value = fields[key] || "";
+  });
+
+  document.getElementById("apiForm").submit();
+
+  requestTimer = setTimeout(() => {
+    if (requestType === action) {
+      requestType = "";
+      requestTimer = null;
+      showActionError(action, "No response from server. Please try again.");
+    }
+  }, 30000);
+
+  return true;
+}
+
+// ERROR MESSAGE
+function showActionError(action, message) {
+  if (action === "login") {
+    document.getElementById("loginBtn").disabled = false;
+    document.getElementById("loginStatus").innerText = message;
+  } else if (action === "saveBatch") {
+    batchSubmitting = false;
+    document.getElementById("submitBatchBtn").disabled = false;
+    document.getElementById("batchStatus").innerText = message;
+  } else if (action === "createUser") {
+    document.getElementById("createStatus").innerText = message;
+  } else if (action === "updateUser") {
+    document.getElementById("updateStatus").innerText = message;
+  } else if (action === "listUsers") {
+    document.getElementById("userRows").innerText = message;
+  } else if (action === "getScans") {
+    document.getElementById("scanStatus").innerText = message;
+  } else {
+    document.getElementById("status").innerText = message;
+  }
+}
+
+// LOGIN
+function loginUser() {
+  const id = document.getElementById("employeeId").value.trim();
+  const pass = document.getElementById("password").value;
+
+  if (!id || !pass) {
+    document.getElementById("loginStatus").innerText = "Enter ID and Password";
+    return;
+  }
+
+  unlockAudio();
+
+  document.getElementById("loginBtn").disabled = true;
+  document.getElementById("loginStatus").innerText = "Checking login...";
+
+  sendRequest("login", {
+    employeeId: id,
+    password: pass
+  });
+}
+
+// API RESPONSE
+window.addEventListener("message", function(event) {
+  const msg = event.data;
+
+  if (!msg || msg.type !== "CARTON_API") return;
+
+  const data = msg.data || {};
+  const action = requestType;
+
+  if (!action) return;
+
+  if (requestTimer) clearTimeout(requestTimer);
+  requestTimer = null;
+  requestType = "";
+
+  // LOGIN RESPONSE
+  if (action === "login") {
+    document.getElementById("loginBtn").disabled = false;
+
+    if (data.ok) {
+      authToken = data.token;
+      employeeName = data.name;
+      userRole = data.role;
+
+      document.getElementById("login").style.display = "none";
+      document.getElementById("appDashboard").style.display = "block";
+
+      document.getElementById("welcome").innerText =
+        "Welcome, " + employeeName;
+
+      document.getElementById("role").innerText =
+        "Role: " + userRole;
+
+      document.getElementById("navEmployeeName").innerText =
+        employeeName;
+
+      document.getElementById("navRole").innerText =
+        userRole.toUpperCase();
+
+      document.getElementById("status").innerText =
+        "Login successful. Start scanning.";
+
+      // Admin এবং Employee দুজনই Scanner ও Records দেখতে পারবে
+      document.getElementById("recordsPanel").style.display = "block";
+
+      if (userRole === "admin") {
+        document.getElementById("adminPanel").style.display = "block";
+        loadUsers();
+      } else {
+        document.getElementById("adminPanel").style.display = "none";
+        loadScans();
+      }
+
+    } else {
+      document.getElementById("loginStatus").innerText =
+        data.error || "Login failed";
+    }
+  }
+
+  // BATCH SAVE RESPONSE
+  else if (action === "saveBatch") {
+    batchSubmitting = false;
+    document.getElementById("submitBatchBtn").disabled = false;
+
+    if (data.ok) {
+      const savedCount = Number(data.savedCount || 0);
+      saved += savedCount;
+
+      document.getElementById("count").innerText = saved;
+
+      document.getElementById("batchStatus").innerText =
+        "Successfully saved " + savedCount + " Cartons!";
+
+      document.getElementById("status").innerText =
+        "Batch saved successfully.";
+
+      pendingCartons = [];
+      displayPending();
+
+      document.getElementById("rackNumber").value = "";
+      document.getElementById("rackRow").value = "";
+      document.getElementById("storeName").value = "";
+      document.getElementById("floor").value = "";
+
+      loadScans();
+    } else {
+      document.getElementById("batchStatus").innerText =
+        "Save failed: " + (data.error || "Unknown error");
+    }
+  }
+
+  // LIST USERS RESPONSE
+  else if (action === "listUsers") {
+    if (data.ok) {
+      displayUsers(data.users || []);
+    } else {
+      document.getElementById("userRows").innerHTML =
+        "<tr><td colspan='3'>Unable to load employees</td></tr>";
+
+      document.getElementById("createStatus").innerText =
+        data.error || "Unable to load employees";
+    }
+
+    loadScans();
+  }
+
+  // CREATE USER RESPONSE
+  else if (action === "createUser") {
+    document.getElementById("createStatus").innerText =
+      data.message || data.error || "Done";
+
+    if (data.ok) {
+      document.getElementById("newID").value = "";
+      document.getElementById("newPassword").value = "";
+      loadUsers();
+    }
+  }
+
+  // UPDATE USER RESPONSE
+  else if (action === "updateUser") {
+    document.getElementById("updateStatus").innerText =
+      data.message || data.error || "Done";
+
+    if (data.ok) {
+      document.getElementById("updatePassword").value = "";
+      document.getElementById("updateActive").value = "";
+      loadUsers();
+    }
+  }
+
+  // SCAN RECORDS RESPONSE
+  else if (action === "getScans") {
+    if (data.ok) {
+      displayScans(data.records || []);
+    } else {
+      document.getElementById("scanStatus").innerText =
+        data.error || "Error loading records";
+    }
+  }
+});
+
+// CREATE EMPLOYEE
+function createEmployee() {
+  if (userRole !== "admin") return;
+
+  const id = document.getElementById("newID").value.trim();
+  const pass = document.getElementById("newPassword").value;
+  const role = document.getElementById("newRole").value;
+
+  if (!id || !pass) {
+    document.getElementById("createStatus").innerText =
+      "Enter Employee ID and Password.";
+    return;
+  }
+
+  document.getElementById("createStatus").innerText =
+    "Creating account and Scanner Sheet...";
+
+  sendRequest("createUser", {
+    newID: id,
+    newPassword: pass,
+    newRole: role
+  });
+}
+
+// LOAD USERS
+function loadUsers() {
+  if (userRole !== "admin") return;
+
+  document.getElementById("userRows").innerHTML =
+    "<tr><td colspan='3'>Loading...</td></tr>";
+
+  sendRequest("listUsers");
+}
+
+// DISPLAY USERS
+function displayUsers(users) {
+  const tbody = document.getElementById("userRows");
+  tbody.innerHTML = "";
+
+  if (!users.length) {
+    tbody.innerHTML = "<tr><td colspan='3'>No employees found</td></tr>";
+    return;
+  }
+
+  users.forEach(user => {
+    const tr = document.createElement("tr");
+
+    [user.id, user.role, user.active].forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value || "";
+      tr.appendChild(td);
+    });
+
+    tr.addEventListener("click", () => {
+      document.getElementById("targetID").value = user.id;
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+// UPDATE EMPLOYEE
+function updateEmployee() {
+  if (userRole !== "admin") return;
+
+  const id = document.getElementById("targetID").value.trim();
+  const pass = document.getElementById("updatePassword").value;
+  const active = document.getElementById("updateActive").value;
+
+  if (!id) {
+    document.getElementById("updateStatus").innerText =
+      "Enter or select an Employee ID.";
+    return;
+  }
+
+  if (!pass && !active) {
+    document.getElementById("updateStatus").innerText =
+      "Enter a new password or choose a status.";
+    return;
+  }
+
+  document.getElementById("updateStatus").innerText = "Updating...";
+
+  sendRequest("updateUser", {
+    targetID: id,
+    newPassword: pass,
+    active: active
+  });
+}
+
+// LOAD SCAN RECORDS
+function loadScans() {
+  if (!authToken) return;
+
+  document.getElementById("scanStatus").innerText = "Loading records...";
+  sendRequest("getScans");
+}
+
+// DISPLAY SCAN RECORDS
+function displayScans(records) {
+  const tbody = document.getElementById("scanRows");
+  tbody.innerHTML = "";
+
+  allScanRecords = records || [];
+
+  document.getElementById("scanStatus").innerText =
+    "Total records: " + allScanRecords.length;
+
+  if (!allScanRecords.length) {
+    tbody.innerHTML =
+      "<tr><td colspan='11'>No scan records found</td></tr>";
+    return;
+  }
+
+  allScanRecords.forEach(record => {
+    const tr = document.createElement("tr");
+
+    for (let i = 0; i < 11; i++) {
+      const td = document.createElement("td");
+      td.textContent = record[i] || "";
+      tr.appendChild(td);
+    }
+
+    tbody.appendChild(tr);
+  });
+}
+
+// ADD CARTON TO PENDING LIST
+function addToPending(lines) {
+  if (pendingCartons.length >= 200) {
+    document.getElementById("status").innerText =
+      "Maximum 200 Cartons reached. Submit this Batch first.";
+    return;
+  }
+
+  const cartonNumber = String(lines[0]).trim();
+
+  const duplicate = pendingCartons.some(item =>
+    String(item.carton).trim().toLowerCase() === cartonNumber.toLowerCase()
+  );
+
+  if (duplicate) {
+    playScanSound("duplicate");
+
+    document.getElementById("status").innerText =
+      "DUPLICATE CARTON! Already in Pending List: " + cartonNumber;
+    return;
+  }
+
+  const carton = {
+    carton: lines[0],
+    department: lines[1],
+    entry: lines[2],
+    disposal: lines[3],
+    description: lines.slice(4).join(" "),
+    scanTime: new Date().toISOString()
+  };
+
+  pendingCartons.push(carton);
+
+  playScanSound("success");
+  displayPending();
+
+  document.getElementById("status").innerText =
+    "Added to Pending: " + carton.carton;
+
+  document.getElementById("batchStatus").innerText = "";
+}
+
+// DISPLAY PENDING CARTONS
+function displayPending() {
+  const tbody = document.getElementById("pendingRows");
+  tbody.innerHTML = "";
+
+  document.getElementById("pendingCount").innerText =
+    pendingCartons.length;
+
+  if (!pendingCartons.length) {
+    tbody.innerHTML = "<tr><td colspan='6'>No pending cartons</td></tr>";
+    return;
+  }
+
+  pendingCartons.forEach((item, index) => {
+    const tr = document.createElement("tr");
+
+    [
+      item.carton,
+      item.department,
+      item.entry,
+      item.disposal,
+      item.description
+    ].forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value || "";
+      tr.appendChild(td);
+    });
+
+    const actionTd = document.createElement("td");
+    const removeBtn = document.createElement("button");
+
+    removeBtn.textContent = "Remove";
+    removeBtn.className = "smallBtn";
+
+    removeBtn.onclick = function() {
+      removePending(index);
+    };
+
+    actionTd.appendChild(removeBtn);
+    tr.appendChild(actionTd);
+    tbody.appendChild(tr);
+  });
+}
+
+// REMOVE ONE PENDING CARTON
+function removePending(index) {
+  if (batchSubmitting) return;
+
+  pendingCartons.splice(index, 1);
+  displayPending();
+}
+
+// CLEAR PENDING
+function clearPending() {
+  if (batchSubmitting) return;
+  if (!pendingCartons.length) return;
+
+  if (!confirm("Are you sure you want to clear all pending cartons?")) {
+    return;
+  }
+
+  pendingCartons = [];
+  displayPending();
+
+  document.getElementById("batchStatus").innerText =
+    "Pending list cleared.";
+
+  lastCode = "";
+}
+
+// SUBMIT ALL CARTONS
+function submitBatch() {
+  if (batchSubmitting) return;
+
+  if (requestType) {
+    alert("Please wait for the previous request to finish.");
+    return;
+  }
+
+  if (!pendingCartons.length) {
+    document.getElementById("batchStatus").innerText =
+      "Please scan Cartons first.";
+    return;
+  }
+
+  if (pendingCartons.length > 200) {
+    document.getElementById("batchStatus").innerText =
+      "Maximum 200 Cartons allowed.";
+    return;
+  }
+
+  const rackNumber = document.getElementById("rackNumber").value.trim();
+  const row = document.getElementById("rackRow").value;
+  const storeName = document.getElementById("storeName").value.trim();
+  const floor = document.getElementById("floor").value.trim();
+
+  if (!rackNumber || !row || !storeName || !floor) {
+    document.getElementById("batchStatus").innerText =
+      "Please fill Rack Number, Row, Store Name and Floor.";
+    return;
+  }
+
+  if (!confirm(
+    "Submit " + pendingCartons.length +
+    " Cartons with this Location Information?"
+  )) {
+    return;
+  }
+
+  const batchData = {
+    cartons: pendingCartons,
+    location: {
+      rackNumber: rackNumber,
+      row: row,
+      storeName: storeName,
+      floor: floor
+    }
+  };
+
+  batchSubmitting = true;
+  document.getElementById("submitBatchBtn").disabled = true;
+
+  document.getElementById("batchStatus").innerText =
+    "Submitting " + pendingCartons.length + " Cartons... Please wait.";
+
+  sendRequest("saveBatch", {
+    payload: JSON.stringify(batchData)
+  });
+
+  if (!requestType) {
+    batchSubmitting = false;
+    document.getElementById("submitBatchBtn").disabled = false;
+  }
+}
+
+// COPY ALL RECORDS
+async function copyAllScans() {
+  if (!allScanRecords.length) {
+    alert("No scan records available!");
+    return;
+  }
+
+  const headers = [
+    "Carton Number", "Department", "Entry Date",
+    "Disposal Date", "Description", "Rack Number",
+    "Row", "Store Name", "Floor", "Scanned By", "Scan Time"
+  ];
+
+  const rows = [headers, ...allScanRecords];
+
+  const text = rows.map(row =>
+    row.map(value =>
+      String(value ?? "")
+        .replace(/\t/g, " ")
+        .replace(/\r?\n/g, " ")
+    ).join("\t")
+  ).join("\n");
+
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("All records copied successfully! Paste in Google Sheets or Excel.");
+  } catch (error) {
+    alert("Copy failed. Please use the HTTPS website in Chrome.");
+  }
+}
+
+// DOWNLOAD EXCEL
+function downloadExcel() {
+  if (!allScanRecords.length) {
+    alert("No scan records available!");
+    return;
+  }
+
+  if (typeof XLSX === "undefined") {
+    alert("Excel library not loaded. Check your internet connection.");
+    return;
+  }
+
+  const headers = [
+    "Carton Number", "Department", "Entry Date",
+    "Disposal Date", "Description", "Rack Number",
+    "Row", "Store Name", "Floor", "Scanned By", "Scan Time"
+  ];
+
+  const worksheet = XLSX.utils.aoa_to_sheet([
+    headers,
+    ...allScanRecords
+  ]);
+
+  worksheet["!cols"] = [
+    {wch:18}, {wch:18}, {wch:18}, {wch:18},
+    {wch:30}, {wch:16}, {wch:14}, {wch:18},
+    {wch:18}, {wch:18}, {wch:22}
+  ];
+
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    "Scanner Records"
+  );
+
+  XLSX.writeFile(workbook, "Carton_Scanner_Records.xlsx");
+}
+
+// START CAMERA
+async function startCamera() {
+  if (!authToken) return;
+
+  try {
+    await unlockAudio();
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Open the HTTPS website in Chrome.");
+    }
+
+    if (typeof jsQR === "undefined") {
+      throw new Error("QR Scanner library not loaded. Check internet connection.");
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    cameraRunning = true;
+    document.getElementById("startBtn").style.display = "none";
+
+    document.getElementById("status").innerText =
+      "Camera ready. Scan QR.";
+
+    scanQR();
+
+  } catch (error) {
+    document.getElementById("status").innerText =
+      "Camera Error: " + error.name + " - " + error.message;
+  }
+}
+
+// SCAN QR
+function scanQR() {
+  if (!cameraRunning) return;
+
+  if (
+    video.readyState === video.HAVE_ENOUGH_DATA &&
+    !batchSubmitting
+  ) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    if (canvas.width && canvas.height) {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const imageData = ctx.getImageData(
+        0, 0, canvas.width, canvas.height
+      );
+
+      const code = jsQR(
+        imageData.data,
+        imageData.width,
+        imageData.height,
+        { inversionAttempts: "attemptBoth" }
+      );
+
+      if (code) {
+        if (code.data !== lastCode) {
+          lastCode = code.data;
+
+          const raw = code.data.trim();
+
+          const lines = raw.includes("|")
+            ? raw.split("|").map(x => x.trim())
+            : raw.split(/\r?\n/).map(x => x.trim());
+
+          if (
+            lines.length >= 5 &&
+            lines.slice(0, 5).every(Boolean)
+          ) {
+            addToPending(lines);
+          } else {
+            document.getElementById("status").innerText =
+              "Invalid QR data. Check QR format.";
+          }
+        }
+      } else {
+        lastCode = "";
+      }
+    }
+  }
+
+  if (cameraRunning) {
+    requestAnimationFrame(scanQR);
+  }
+}
+
+// LOGOUT
+function logoutUser() {
+  if (pendingCartons.length > 0) {
+    if (!confirm(
+      "You have " + pendingCartons.length +
+      " unsaved pending Cartons. Logout anyway?"
+    )) {
+      return;
+    }
+  }
+
+  cameraRunning = false;
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+  }
+
+  stream = null;
+  authToken = "";
+  employeeName = "";
+  userRole = "";
+  lastCode = "";
+  requestType = "";
+  batchSubmitting = false;
+
+  if (requestTimer) clearTimeout(requestTimer);
+
+  video.srcObject = null;
+
+  document.getElementById("appDashboard").style.display = "none";
+  document.getElementById("adminPanel").style.display = "none";
+  document.getElementById("recordsPanel").style.display = "none";
+  document.getElementById("login").style.display = "flex";
+
+  document.getElementById("employeeId").value = "";
+  document.getElementById("password").value = "";
+  document.getElementById("loginStatus").innerText = "Logged out";
+
+  document.getElementById("loginBtn").disabled = false;
+  document.getElementById("startBtn").style.display = "block";
+
+  document.getElementById("count").innerText = "0";
+  document.getElementById("pendingCount").innerText = "0";
+
+  document.getElementById("userRows").innerHTML = "";
+  document.getElementById("scanRows").innerHTML = "";
+
+  document.getElementById("pendingRows").innerHTML =
+    "<tr><td colspan='6'>No pending cartons</td></tr>";
+
+  document.getElementById("scanStatus").innerText = "";
+  document.getElementById("batchStatus").innerText = "";
+
+  document.getElementById("rackNumber").value = "";
+  document.getElementById("rackRow").value = "";
+  document.getElementById("storeName").value = "";
+  document.getElementById("floor").value = "";
+
+  allScanRecords = [];
+  pendingCartons = [];
+  saved = 0;
+}
+</script>
+
+</body>
+</html> 
+   
