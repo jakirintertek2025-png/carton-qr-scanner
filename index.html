@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,7 +40,6 @@ body {
   color: #1E293B;
   min-height: 100vh;
 }
-
 
 /* ================ RESPONSIVE LOGIN DESIGN ================ */
 
@@ -362,7 +362,6 @@ body {
   }
 }
 
-
 /* ================ DASHBOARD ================ */
 
 #appDashboard {
@@ -568,8 +567,14 @@ video {
   font-size: 14px;
 }
 
-.btn-yellow:hover { background: var(--yellow-hover); }
-.btn-yellow:disabled { opacity: .6; cursor: not-allowed; }
+.btn-yellow:hover {
+  background: var(--yellow-hover);
+}
+
+.btn-yellow:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
 
 .btn-light {
   padding: 8px 12px;
@@ -632,7 +637,6 @@ video {
 }
 
 /* TABLES */
-
 .tableWrap {
   width: 100%;
   overflow-x: auto;
@@ -665,12 +669,19 @@ td {
   color: #1E293B;
 }
 
-tbody tr:nth-child(even) { background: #F8FAFC; }
-#userRows tr { cursor: pointer; }
-#userRows tr:hover { background: #FEF3C7; }
+tbody tr:nth-child(even) {
+  background: #F8FAFC;
+}
+
+#userRows tr {
+  cursor: pointer;
+}
+
+#userRows tr:hover {
+  background: #FEF3C7;
+}
 
 /* LOCATION */
-
 .locationBox {
   margin-top: 14px;
   padding: 14px;
@@ -718,8 +729,9 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
 }
 
 /* ADMIN & RECORDS */
-
-#adminPanel, #recordsPanel { display: none; }
+#adminPanel, #recordsPanel {
+  display: none;
+}
 
 .actionButtons {
   display: flex;
@@ -756,23 +768,54 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
   font-size: 11px;
 }
 
-.footer strong { color: var(--yellow); }
+.footer strong {
+  color: var(--yellow);
+}
 
 /* MOBILE */
-
 @media(max-width:850px) {
-  .top-grid { grid-template-columns: 1fr; }
-  .admin-grid { grid-template-columns: 1fr; }
+  .top-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
 
 @media(max-width:520px) {
-  .navbar { padding: 12px; }
-  .brand-logo { font-size: 21px; }
-  .nav-title h1 { font-size: 13px; }
-  .nav-pills { width: 100%; }
-  .nav-pill { font-size: 11px; }
-  .dashboard-container { width: 96%; margin: 12px auto; }
-  .card { padding: 12px; }
-  .login-title { font-size: 23px; }
+  .navbar {
+    padding: 12px;
+  }
+
+  .brand-logo {
+    font-size: 21px;
+  }
+
+  .nav-title h1 {
+    font-size: 13px;
+  }
+
+  .nav-pills {
+    width: 100%;
+  }
+
+  .nav-pill {
+    font-size: 11px;
+  }
+
+  .dashboard-container {
+    width: 96%;
+    margin: 12px auto;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .login-title {
+    font-size: 23px;
+  }
 }
 </style>
 </head>
@@ -833,6 +876,7 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
   </div>
 
 </section>
+
 <!-- ================= DASHBOARD ================= -->
 
 <div id="appDashboard">
@@ -1108,7 +1152,9 @@ action="https://script.google.com/macros/s/AKfycbzrEfMfTcn02IZPl1fsdAkXZX1y3mUSE
   <input type="hidden" name="newRole" id="formNewRole">
   <input type="hidden" name="targetID" id="formTargetID">
   <input type="hidden" name="active" id="formActive">
-</form> <script>
+</form>
+
+<script>
 const video = document.getElementById("video");
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
@@ -1961,4 +2007,3 @@ function logoutUser() {
 
 </body>
 </html>
-   
