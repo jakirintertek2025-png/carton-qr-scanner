@@ -1,522 +1,1313 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Intertek | Carton QR Scanner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carton QR Scanner</title>
 
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;color:#172033;
- background:linear-gradient(#0005,#0007),url('login-bg.jpg') center/cover fixed;
- min-height:100vh;overflow-x:hidden
+body {
+  font-family: Arial;
+  background: #f2f4f7;
+  text-align: center;
+  padding: 12px;
+  margin: 0;
 }
-button{cursor:pointer;font-weight:bold}
-.hidden{display:none!important}
-
-/* LOGIN */
-#login{
- min-height:100vh;display:flex;align-items:center;justify-content:center;
- padding:20px
+.panel {
+  max-width: 900px;
+  margin: 15px auto;
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #ddd;
 }
-.login-card{
- width:100%;max-width:420px;padding:35px 30px;
- background:rgba(255,255,255,.88);
- backdrop-filter:blur(12px);
- border:3px solid #f5c400;border-radius:18px;
- box-shadow:0 15px 45px #0005;text-align:center
+input, button, select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 7px 0;
+  font-size: 16px;
+  border-radius: 7px;
 }
-.logo-circle{
- width:85px;height:85px;border-radius:50%;
- background:#111;color:white;margin:0 auto 15px;
- display:flex;align-items:center;justify-content:center;
- font-size:25px;font-weight:900;border:4px solid #f5c400
+input, select { border: 1px solid #bbb; }
+button {
+  border: 0;
+  background: #087b42;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
 }
-.login-card h1{margin:8px 0;color:#111;font-size:27px}
-.login-card p{color:#555}
-.input-group{text-align:left;margin:18px 0}
-.input-group label{display:block;font-weight:bold;margin-bottom:7px}
-.input-group input{
- width:100%;padding:14px;border:1px solid #bbb;
- border-radius:8px;font-size:16px
+button:disabled { opacity: .6; cursor: not-allowed; }
+.logout { background: #b52b2b; }
+.blue { background: #1769aa; }
+.orange { background: #d47700; }
+.red { background: #b52b2b; }
+video {
+  width: 100%;
+  border-radius: 10px;
+  background: #111;
 }
-.login-btn{
- width:100%;padding:15px;background:#f5c400;color:#111;
- border:0;border-radius:8px;font-size:17px
+#scanner, #adminPanel, #recordsPanel { display: none; }
+#status { font-size: 16px; margin: 15px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 10px;
 }
-#loginStatus{margin-top:12px;color:#b00020}
-
-/* DASHBOARD */
-.navbar{
- background:#111;color:white;padding:13px 22px;
- display:flex;align-items:center;justify-content:space-between;
- flex-wrap:wrap;gap:12px;border-bottom:4px solid #f5c400
+th, td {
+  border: 1px solid #ddd;
+  padding: 7px;
+  word-break: break-word;
 }
-.nav-brand{display:flex;align-items:center;gap:12px}
-.brand-logo{
- width:48px;height:48px;border-radius:50%;
- background:white;color:#111;display:flex;
- align-items:center;justify-content:center;font-weight:900
+th { background: #087b42; color: white; }
+.tableWrap { overflow-x: auto; }
+.sectionTitle {
+  background: #edf5ef;
+  padding: 10px;
+  border-radius: 7px;
 }
-.nav-title{font-size:21px;font-weight:bold}
-.nav-actions{display:flex;align-items:center;gap:12px}
-.admin-badge{background:#f5c400;color:#111;padding:7px 12px;border-radius:20px}
-.logout-btn{background:#fff;color:#111;border:0;padding:10px 16px;border-radius:7px}
-.container{max-width:1250px;margin:25px auto;padding:0 15px}
-.top-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
-.card{
- background:rgba(255,255,255,.96);border-radius:13px;
- padding:20px;margin-bottom:18px;box-shadow:0 5px 18px #0002;
- border-top:4px solid #f5c400;min-width:0
+.actionButtons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-.card h2{margin:0 0 17px;font-size:20px}
-.scanner-box{
- background:#111;border-radius:10px;padding:12px;
- text-align:center;position:relative;overflow:hidden
+.actionButtons button { flex: 1; min-width: 140px; }
+.locationBox {
+  background: #f7faf8;
+  border: 1px solid #d8e5dc;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 15px;
+  text-align: left;
 }
-#video{width:100%;max-height:340px;object-fit:cover;border-radius:7px}
-#canvas{display:none}
-.primary-btn{
- background:#f5c400;border:0;padding:12px 18px;
- border-radius:7px;color:#111;margin:5px
+.locationBox label {
+  display: block;
+  font-weight: bold;
+  margin-top: 8px;
 }
-.secondary-btn{
- background:#202938;color:white;border:0;padding:11px 16px;
- border-radius:7px;margin:5px
+.locationBox input, .locationBox select { margin-top: 5px; }
+.smallBtn {
+  width: auto;
+  padding: 7px 12px;
+  font-size: 12px;
+  margin: 2px;
 }
-.danger-btn{background:#b42318;color:white;border:0;padding:10px 14px;border-radius:7px}
-.table-responsive{width:100%;overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:650px;background:white}
-th,td{padding:11px;border:1px solid #ddd;text-align:left;font-size:13px}
-th{background:#182235;color:white}
-.location-grid{
- display:grid;grid-template-columns:repeat(4,1fr);gap:12px
+.pendingCount {
+  font-size: 20px;
+  font-weight: bold;
+  color: #087b42;
 }
-.location-grid label{font-weight:bold;font-size:13px}
-.location-grid input,.location-grid select,
-.admin-grid input,.admin-grid select{
- width:100%;padding:11px;border:1px solid #bbb;border-radius:7px;margin-top:6px
-}
-.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.status{margin:10px 0;font-weight:bold}
-.footer{text-align:center;background:#111;color:white;padding:18px;margin-top:25px}
-@media(max-width:750px){
- .top-grid{grid-template-columns:1fr}
- .location-grid{grid-template-columns:repeat(2,1fr)}
- .admin-grid{grid-template-columns:1fr}
- .navbar{padding:12px}
- .nav-title{font-size:17px}
- .container{padding:0 10px;margin-top:15px}
- .card{padding:14px}
- .login-card{padding:27px 20px}
-}
-@media(max-width:380px){
- .location-grid{grid-template-columns:1fr}
- .nav-title{font-size:15px}
-}
+.note { color: #555; font-size: 13px; }
 </style>
 </head>
 
 <body>
 
-<!-- LOGIN PAGE -->
-<section id="login">
- <div class="login-card">
-  <div class="logo-circle">IT</div>
-  <h1>INTERTEK</h1>
-  <p>Total Quality. Assured.</p>
-  <div class="qr-badge">▦ QR CODE SCANNER</div>
-  <h2>Employee Login</h2>
+<h2>Carton QR Scanner</h2>
 
-  <div class="input-group">
-   <label>Employee ID</label>
-   <input id="employeeId" type="text" placeholder="Enter Employee ID">
-  </div>
-  <div class="input-group">
-   <label>Password</label>
-   <input id="password" type="password" placeholder="Enter Password">
-  </div>
-  <button class="login-btn" id="loginBtn" onclick="loginUser()">LOGIN</button>
-  <div id="loginStatus"></div>
- </div>
-</section>
-
-<!-- DASHBOARD -->
-<div id="dashboard" class="hidden">
-
-<nav class="navbar">
- <div class="nav-brand">
-  <div class="brand-logo">IT</div>
-  <div class="nav-title">Carton QR Scanner</div>
- </div>
- <div class="nav-actions">
-  <span id="welcome"></span>
-  <span id="role" class="admin-badge"></span>
-  <button class="logout-btn" onclick="logoutUser()">Logout</button>
- </div>
-</nav>
-
-<main class="container">
-
-<div class="top-grid">
- <section class="card">
-  <h2>QR Code Scanner</h2>
-  <div class="scanner-box">
-   <video id="video" autoplay playsinline muted></video>
-   <canvas id="canvas"></canvas>
-  </div>
-  <button class="primary-btn" id="startBtn" onclick="startScanner()">Start Scanner</button>
-  <div id="status" class="status">Camera is ready.</div>
- </section>
-
- <section class="card">
-  <h2>Pending Cartons</h2>
-  <h3>Pending: <span id="pendingCount">0</span> / 200</h3>
-  <button class="danger-btn" onclick="clearPending()">Clear Pending</button>
-  <div class="table-responsive">
-   <table>
-    <thead><tr><th>Carton Number</th><th>Department</th><th>Action</th></tr></thead>
-    <tbody id="pendingRows"></tbody>
-   </table>
-  </div>
- </section>
+<!-- LOGIN -->
+<div class="panel" id="login">
+  <h3>Login</h3>
+  <input id="employeeId" placeholder="Employee ID">
+  <input id="password" type="password" placeholder="Password">
+  <button id="loginBtn" onclick="loginUser()">Login</button>
+  <p id="loginStatus">Enter ID and Password</p>
 </div>
 
-<section class="card">
- <h2>Batch Location</h2>
- <div class="location-grid">
-  <label>Rack Number<input id="rackNumber" placeholder="Rack Number"></label>
-  <label>Row
-   <select id="rackRow">
-    <option value="">Select Row</option>
-    <option>Bottom</option><option>Middle</option>
-    <option>Top</option><option>All</option>
-   </select>
-  </label>
-  <label>Store Name<input id="storeName" placeholder="Store Name"></label>
-  <label>Floor<input id="floor" placeholder="Floor"></label>
- </div>
- <button class="primary-btn" id="submitBatchBtn" onclick="submitBatch()">Submit All Cartons</button>
- <span id="count">0</span> Saved
- <div id="batchStatus" class="status"></div>
-</section>
+<!-- SCANNER -->
+<div class="panel" id="scanner">
 
-<section id="adminPanel" class="card hidden">
- <h2>Admin Dashboard & Employee Management</h2>
- <h3>Create Employee Account</h3>
- <div class="admin-grid">
-  <input id="newID" placeholder="Employee ID">
-  <input id="newPassword" type="password" placeholder="Password">
-  <select id="newRole"><option value="employee">Employee</option><option value="admin">Admin</option></select>
- </div>
- <button class="primary-btn" onclick="createEmployee()">Create Employee</button>
- <div id="createStatus" class="status"></div>
+  <h3 id="welcome"></h3>
+  <h4 id="role"></h4>
 
- <h3>Update Employee</h3>
- <div class="admin-grid">
-  <input id="targetID" placeholder="Employee ID">
-  <input id="updatePassword" placeholder="New Password">
-  <select id="updateActive"><option value="true">Active</option><option value="false">Inactive</option></select>
- </div>
- <button class="primary-btn" onclick="updateEmployee()">Update Employee</button>
- <div id="updateStatus" class="status"></div>
+  <button id="startBtn" onclick="startCamera()">Start QR Scan</button>
+  <button class="logout" onclick="logoutUser()">Logout</button>
 
- <h3>Employee List</h3>
- <div class="table-responsive">
-  <table><thead><tr><th>Employee ID</th><th>Role</th><th>Status</th></tr></thead>
-  <tbody id="userRows"></tbody></table>
- </div>
-</section>
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="canvas" hidden></canvas>
 
-<section id="recordsPanel" class="card">
- <h2>All Scanner Records</h2>
- <button class="primary-btn" onclick="loadScans()">Refresh Records</button>
- <button class="secondary-btn" onclick="copyAllScans()">Copy All Records</button>
- <button class="secondary-btn" onclick="downloadExcel()">Download Excel</button>
- <div id="scanStatus" class="status"></div>
- <div class="table-responsive">
-  <table>
-   <thead><tr>
-    <th>Carton Number</th><th>Department</th><th>Entry Date</th>
-    <th>Disposal Date</th><th>Description</th><th>Rack Number</th>
-    <th>Row</th><th>Store Name</th><th>Floor</th>
-    <th>Scanned By</th><th>Scan Time</th>
-   </tr></thead>
-   <tbody id="scanRows"></tbody>
-  </table>
- </div>
-</section>
-</main>
+  <h3 id="status">Press Start QR Scan</h3>
 
-<footer class="footer">INTERTEK | Total Quality. Assured.</footer>
+  <hr>
+
+  <h3 class="sectionTitle">Pending Cartons</h3>
+
+  <p class="pendingCount">
+    Pending: <span id="pendingCount">0</span> / 200
+  </p>
+
+  <p class="note">
+    QR Scan করলে Carton এখানে জমা হবে। Submit করার আগে Google Sheet-এ Save হবে না।
+  </p>
+
+  <div class="tableWrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Carton Number</th>
+          <th>Department</th>
+          <th>Entry Date</th>
+          <th>Disposal Date</th>
+          <th>Description</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="pendingRows">
+        <tr><td colspan="6">No pending cartons</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <button class="red" onclick="clearPending()">Clear Pending Cartons</button>
+
+  <div class="locationBox">
+    <h3 class="sectionTitle">Batch Location Information</h3>
+
+    <label for="rackNumber">6. Rack Number</label>
+    <input id="rackNumber" placeholder="Example: R-01">
+
+    <label for="rackRow">7. Row</label>
+    <select id="rackRow">
+      <option value="">Select Row</option>
+      <option value="Bottom">Bottom</option>
+      <option value="Middle">Middle</option>
+      <option value="Top">Top</option>
+      <option value="All">All</option>
+    </select>
+
+    <label for="storeName">8. Store Name</label>
+    <input id="storeName" placeholder="Example: Store-A">
+
+    <label for="floor">9. Floor</label>
+    <input id="floor" placeholder="Example: Ground Floor / 1st Floor">
+  </div>
+
+  <button id="submitBatchBtn" onclick="submitBatch()">
+    Submit All Cartons
+  </button>
+
+  <p id="batchStatus"></p>
+
+  <hr>
+
+  <p>Successfully Saved Cartons: <span id="count">0</span></p>
 </div>
 
-<!-- API FORM -->
-<iframe name="apiFrame" id="apiFrame" class="hidden"></iframe>
+<!-- ADMIN DASHBOARD -->
+<div class="panel" id="adminPanel">
+
+  <h2>Admin Dashboard</h2>
+
+  <h3 class="sectionTitle">Create Employee Account</h3>
+
+  <input id="newID" placeholder="New Employee ID">
+  <input id="newPassword" type="password" placeholder="New Password">
+
+  <select id="newRole">
+    <option value="employee">Employee</option>
+    <option value="admin">Admin</option>
+  </select>
+
+  <button onclick="createEmployee()">Create Account</button>
+  <p id="createStatus"></p>
+
+  <hr>
+
+  <h3 class="sectionTitle">Manage Employees</h3>
+
+  <button class="blue" onclick="loadUsers()">Refresh Employee List</button>
+
+  <div class="tableWrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Employee ID</th>
+          <th>Role</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="userRows">
+        <tr><td colspan="3">No data</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>Update Employee</h4>
+
+  <input id="targetID" placeholder="Employee ID to update">
+  <input id="updatePassword" type="password"
+         placeholder="New Password (optional)">
+
+  <select id="updateActive">
+    <option value="">Keep Current Status</option>
+    <option value="yes">Active</option>
+    <option value="no">Inactive</option>
+  </select>
+
+  <button class="orange" onclick="updateEmployee()">Update Employee</button>
+  <p id="updateStatus"></p>
+</div>
+
+<!-- ALL SCANNER RECORDS -->
+<div class="panel" id="recordsPanel">
+
+  <h3 class="sectionTitle">All Scanner Records</h3>
+
+  <button class="blue" onclick="loadScans()">Refresh Scan Records</button>
+
+  <div class="actionButtons">
+    <button onclick="copyAllScans()">Copy All Records</button>
+    <button class="orange" onclick="downloadExcel()">Download Excel</button>
+  </div>
+
+  <p id="scanStatus"></p>
+
+  <div class="tableWrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Carton Number</th>
+          <th>Department</th>
+          <th>Entry Date</th>
+          <th>Disposal Date</th>
+          <th>Description</th>
+          <th>Rack Number</th>
+          <th>Row</th>
+          <th>Store Name</th>
+          <th>Floor</th>
+          <th>Scanned By</th>
+          <th>Scan Time</th>
+        </tr>
+      </thead>
+      <tbody id="scanRows">
+        <tr><td colspan="11">No records</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- API CONNECTION -->
+<iframe name="apiFrame" id="apiFrame" hidden></iframe>
+
 <form id="apiForm" method="POST" target="apiFrame"
- action="https://script.google.com/macros/s/AKfycbzrEfMfTcn02IZPl1fsdAkXZX1y3mUSE2680xb3XkpGYearVD38H-lxNW4Fx64Zhdzw/exec">
- <input name="action" id="action">
- <input name="id" id="formID">
- <input name="password" id="formPassword">
- <input name="token" id="token">
- <input name="payload" id="payload">
- <input name="newID" id="formNewID">
- <input name="newPassword" id="formNewPassword">
- <input name="newRole" id="formNewRole">
- <input name="targetID" id="formTargetID">
- <input name="active" id="formActive">
+action="https://script.google.com/macros/s/AKfycbzrEfMfTcn02IZPl1fsdAkXZX1y3mUSE2680xb3XkpGYearVD38H-lxNW4Fx64Zhdzw/exec">
+
+  <input type="hidden" name="action" id="action">
+  <input type="hidden" name="employeeId" id="formID">
+  <input type="hidden" name="password" id="formPassword">
+  <input type="hidden" name="token" id="token">
+  <input type="hidden" name="payload" id="payload">
+  <input type="hidden" name="newID" id="formNewID">
+  <input type="hidden" name="newPassword" id="formNewPassword">
+  <input type="hidden" name="newRole" id="formNewRole">
+  <input type="hidden" name="targetID" id="formTargetID">
+  <input type="hidden" name="active" id="formActive">
 </form>
 
 <script>
-const API_FORM=document.getElementById("apiForm");
-let currentUser="",userRole="",authToken="";
-let pending=[],allScans=[];
-let stream=null,scanTimer=null,scanBusy=false;
 
-function sendRequest(action,data={}){
- return new Promise((resolve,reject)=>{
-  const form=document.getElementById("apiForm");
-  document.getElementById("action").value=action;
-  document.getElementById("formID").value=data.id||currentUser;
-  document.getElementById("formPassword").value=data.password||"";
-  document.getElementById("token").value=data.token||authToken;
-  document.getElementById("payload").value=data.payload?JSON.stringify(data.payload):"";
-  document.getElementById("formNewID").value=data.newID||"";
-  document.getElementById("formNewPassword").value=data.newPassword||"";
-  document.getElementById("formNewRole").value=data.newRole||"";
-  document.getElementById("formTargetID").value=data.targetID||"";
-  document.getElementById("formActive").value=data.active??"";
-  const handler=e=>{
-   if(e.data&&e.data.type==="CARTON_API"){
-    window.removeEventListener("message",handler);
-    resolve(e.data.data||e.data);
-   }
-  };
-  window.addEventListener("message",handler);
-  form.submit();
-  setTimeout(()=>{
-   window.removeEventListener("message",handler);
-   reject(new Error("Server response timeout. Please try again."));
-  },20000);
- });
-}
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
 
-async function loginUser(){
- const id=document.getElementById("employeeId").value.trim();
- const password=document.getElementById("password").value;
- const status=document.getElementById("loginStatus");
- if(!id||!password){status.textContent="Enter Employee ID and Password.";return;}
- status.textContent="Logging in...";
- try{
-  const r=await sendRequest("login",{id,password});
-  if(!r.success)throw new Error(r.message||"Login failed");
-  currentUser=id;
-  userRole=(r.role||r.user?.role||"employee").toLowerCase();
-  authToken=r.token||"";
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  document.getElementById("welcome").textContent="Welcome "+id;
-  document.getElementById("role").textContent=userRole.toUpperCase();
-  if(userRole==="admin"){
-   document.getElementById("adminPanel").classList.remove("hidden");
-   loadUsers();
+let authToken = "";
+let employeeName = "";
+let userRole = "";
+
+let stream = null;
+let lastCode = "";
+let saved = 0;
+
+let cameraRunning = false;
+let requestType = "";
+let requestTimer = null;
+
+let allScanRecords = [];
+let pendingCartons = [];
+let batchSubmitting = false;
+
+// =====================================
+// SCAN SOUND SYSTEM
+// =====================================
+
+let audioContext = null;
+
+async function unlockAudio() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioCtx) return;
+
+    if (!audioContext) {
+      audioContext = new AudioCtx();
+    }
+
+    if (audioContext.state === "suspended") {
+      await audioContext.resume();
+    }
+
+  } catch (error) {
+    console.log("Audio initialization failed:", error);
   }
-  loadScans();
- }catch(e){status.textContent=e.message;}
 }
 
-function logoutUser(){
- stopScanner();
- currentUser="";authToken="";userRole="";
- pending=[];
- document.getElementById("dashboard").classList.add("hidden");
- document.getElementById("login").classList.remove("hidden");
- document.getElementById("password").value="";
- document.getElementById("loginStatus").textContent="";
+// নতুন Carton = একবার মিষ্টি Beep
+// Duplicate = একবার ভারী সতর্ক Beep
+function playScanSound(type = "success") {
+
+  try {
+
+    if (!audioContext) return;
+
+    if (audioContext.state !== "running") {
+      audioContext.resume();
+    }
+
+    const now = audioContext.currentTime;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    if (type === "duplicate") {
+
+      // Duplicate Warning: একবার ভারী সতর্ক Sound
+      oscillator.type = "sawtooth";
+
+      oscillator.frequency.setValueAtTime(300, now);
+      oscillator.frequency.exponentialRampToValueAtTime(
+        150, now + 0.30
+      );
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(
+        0.30, now + 0.025
+      );
+      gain.gain.setValueAtTime(0.30, now + 0.12);
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001, now + 0.35
+      );
+
+      oscillator.start(now);
+      oscillator.stop(now + 0.36);
+
+    } else {
+
+      // New Carton: একবার মিষ্টি ও পরিষ্কার Beep
+      oscillator.type = "sine";
+
+      oscillator.frequency.setValueAtTime(1100, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(
+        0.22, now + 0.02
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001, now + 0.18
+      );
+
+      oscillator.start(now);
+      oscillator.stop(now + 0.19);
+    }
+
+  } catch (error) {
+    console.log("Scan sound error:", error);
+  }
 }
 
-async function startScanner(){
- try{
-  if(stream){stopScanner();}
-  stream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:{ideal:"environment"}},audio:false
+// API REQUEST
+function sendRequest(action, fields = {}) {
+
+  if (requestType) {
+    alert("Please wait. Another request is processing.");
+    return false;
+  }
+
+  if (requestTimer) clearTimeout(requestTimer);
+
+  requestType = action;
+
+  document.getElementById("action").value = action;
+  document.getElementById("token").value = authToken;
+  document.getElementById("payload").value = fields.payload || "";
+
+  const mapping = {
+    employeeId: "formID",
+    password: "formPassword",
+    newID: "formNewID",
+    newPassword: "formNewPassword",
+    newRole: "formNewRole",
+    targetID: "formTargetID",
+    active: "formActive"
+  };
+
+  Object.keys(mapping).forEach(key => {
+    document.getElementById(mapping[key]).value =
+      fields[key] || "";
   });
-  const video=document.getElementById("video");
-  video.srcObject=stream;
-  await video.play();
-  document.getElementById("status").textContent="Scanner running...";
-  scanTimer=setInterval(scanFrame,250);
- }catch(e){document.getElementById("status").textContent="Camera error: "+e.message;}
+
+  document.getElementById("apiForm").submit();
+
+  requestTimer = setTimeout(() => {
+
+    if (requestType === action) {
+
+      requestType = "";
+      requestTimer = null;
+
+      showActionError(
+        action,
+        "No response from server. Please try again."
+      );
+    }
+
+  }, 30000);
+
+  return true;
 }
 
-function stopScanner(){
- if(scanTimer)clearInterval(scanTimer);
- if(stream)stream.getTracks().forEach(t=>t.stop());
- stream=null;scanTimer=null;
+// ERROR MESSAGE
+function showActionError(action, message) {
+
+  if (action === "login") {
+
+    document.getElementById("loginBtn").disabled = false;
+    document.getElementById("loginStatus").innerText = message;
+
+  } else if (action === "saveBatch") {
+
+    batchSubmitting = false;
+    document.getElementById("submitBatchBtn").disabled = false;
+    document.getElementById("batchStatus").innerText = message;
+
+  } else if (action === "createUser") {
+
+    document.getElementById("createStatus").innerText = message;
+
+  } else if (action === "updateUser") {
+
+    document.getElementById("updateStatus").innerText = message;
+
+  } else if (action === "listUsers") {
+
+    document.getElementById("userRows").innerText = message;
+
+  } else if (action === "getScans") {
+
+    document.getElementById("scanStatus").innerText = message;
+
+  } else {
+
+    document.getElementById("status").innerText = message;
+  }
 }
 
-function scanFrame(){
- const video=document.getElementById("video");
- if(!video.videoWidth||scanBusy)return;
- const canvas=document.getElementById("canvas");
- canvas.width=video.videoWidth;canvas.height=video.videoHeight;
- const ctx=canvas.getContext("2d");
- ctx.drawImage(video,0,0,canvas.width,canvas.height);
- const img=ctx.getImageData(0,0,canvas.width,canvas.height);
- const code=jsQR(img.data,img.width,img.height);
- if(code&&code.data){
-  scanBusy=true;
-  addCarton(code.data);
-  setTimeout(()=>scanBusy=false,1500);
- }
-}
+// LOGIN
+function loginUser() {
 
-function addCarton(raw){
- const parts=raw.includes("|")?raw.split("|"):raw.split(/\r?\n/);
- if(parts.length<5){document.getElementById("status").textContent="Invalid QR Code";return;}
- const carton={
-  cartonNumber:parts[0].trim(),
-  department:parts[1].trim(),
-  entryDate:parts[2].trim(),
-  disposalDate:parts[3].trim(),
-  description:parts.slice(4).join("|").trim()
- };
- if(pending.some(x=>x.cartonNumber===carton.cartonNumber)){
-  document.getElementById("status").textContent="Duplicate carton: "+carton.cartonNumber;
-  return;
- }
- if(pending.length>=200){document.getElementById("status").textContent="Maximum 200 cartons reached.";return;}
- pending.push(carton);
- renderPending();
- document.getElementById("status").textContent="Scanned: "+carton.cartonNumber;
-}
+  const id = document.getElementById("employeeId").value.trim();
+  const pass = document.getElementById("password").value;
 
-function renderPending(){
- document.getElementById("pendingCount").textContent=pending.length;
- document.getElementById("pendingRows").innerHTML=pending.map((x,i)=>
- `<tr><td>${esc(x.cartonNumber)}</td><td>${esc(x.department)}</td>
- <td><button class="danger-btn" onclick="removePending(${i})">Remove</button></td></tr>`
- ).join("");
-}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function removePending(i){pending.splice(i,1);renderPending();}
-function clearPending(){pending=[];renderPending();}
+  if (!id || !pass) {
+    document.getElementById("loginStatus").innerText =
+      "Enter ID and Password";
+    return;
+  }
 
-async function submitBatch(){
- if(!pending.length){document.getElementById("batchStatus").textContent="No pending cartons.";return;}
- const location={
-  rackNumber:document.getElementById("rackNumber").value.trim(),
-  row:document.getElementById("rackRow").value,
-  storeName:document.getElementById("storeName").value.trim(),
-  floor:document.getElementById("floor").value.trim()
- };
- if(!location.rackNumber||!location.row||!location.storeName||!location.floor){
-  document.getElementById("batchStatus").textContent="Please complete all location fields.";return;
- }
- const btn=document.getElementById("submitBatchBtn");
- btn.disabled=true;
- document.getElementById("batchStatus").textContent="Saving...";
- try{
-  const r=await sendRequest("saveBatch",{payload:{cartons:pending,location}});
-  if(!r.success)throw new Error(r.message||"Save failed");
-  document.getElementById("count").textContent=pending.length;
-  pending=[];renderPending();
-  document.getElementById("batchStatus").textContent="Cartons saved successfully.";
-  loadScans();
- }catch(e){document.getElementById("batchStatus").textContent=e.message;}
- finally{btn.disabled=false;}
-}
+  document.getElementById("loginBtn").disabled = true;
+  document.getElementById("loginStatus").innerText =
+    "Checking login...";
 
-async function createEmployee(){
- try{
-  const r=await sendRequest("createUser",{
-   newID:document.getElementById("newID").value.trim(),
-   newPassword:document.getElementById("newPassword").value,
-   newRole:document.getElementById("newRole").value
+  sendRequest("login", {
+    employeeId: id,
+    password: pass
   });
-  document.getElementById("createStatus").textContent=r.message||(r.success?"Employee created":"Failed");
-  loadUsers();
- }catch(e){document.getElementById("createStatus").textContent=e.message;}
 }
 
-async function updateEmployee(){
- try{
-  const r=await sendRequest("updateUser",{
-   targetID:document.getElementById("targetID").value.trim(),
-   newPassword:document.getElementById("updatePassword").value,
-   active:document.getElementById("updateActive").value
+// API RESPONSE
+window.addEventListener("message", function(event) {
+
+  const msg = event.data;
+
+  if (!msg || msg.type !== "CARTON_API") return;
+
+  const data = msg.data || {};
+  const action = requestType;
+
+  if (!action) return;
+
+  if (requestTimer) clearTimeout(requestTimer);
+
+  requestTimer = null;
+  requestType = "";
+
+  // LOGIN RESPONSE
+  if (action === "login") {
+
+    document.getElementById("loginBtn").disabled = false;
+
+    if (data.ok) {
+
+      authToken = data.token;
+      employeeName = data.name;
+      userRole = data.role;
+
+      document.getElementById("login").style.display = "none";
+      document.getElementById("scanner").style.display = "block";
+      document.getElementById("recordsPanel").style.display = "block";
+
+      document.getElementById("welcome").innerText =
+        "Welcome, " + employeeName;
+
+      document.getElementById("role").innerText =
+        "Role: " + userRole;
+
+      document.getElementById("status").innerText =
+        "Login successful. Start scanning.";
+
+      if (userRole === "admin") {
+        document.getElementById("adminPanel").style.display = "block";
+        loadUsers();
+      } else {
+        loadScans();
+      }
+
+    } else {
+
+      document.getElementById("loginStatus").innerText =
+        data.error || "Login failed";
+    }
+  }
+
+  // BATCH SAVE RESPONSE
+  else if (action === "saveBatch") {
+
+    batchSubmitting = false;
+    document.getElementById("submitBatchBtn").disabled = false;
+
+    if (data.ok) {
+
+      const savedCount = Number(data.savedCount || 0);
+
+      saved += savedCount;
+
+      document.getElementById("count").innerText = saved;
+
+      document.getElementById("batchStatus").innerText =
+        "Successfully saved " + savedCount + " Cartons!";
+
+      document.getElementById("status").innerText =
+        "Batch saved successfully.";
+
+      pendingCartons = [];
+      displayPending();
+
+      document.getElementById("rackNumber").value = "";
+      document.getElementById("rackRow").value = "";
+      document.getElementById("storeName").value = "";
+      document.getElementById("floor").value = "";
+
+      loadScans();
+
+    } else {
+
+      document.getElementById("batchStatus").innerText =
+        "Save failed: " + (data.error || "Unknown error");
+    }
+  }
+
+  // LIST USERS RESPONSE
+  else if (action === "listUsers") {
+
+    if (data.ok) {
+
+      displayUsers(data.users || []);
+
+    } else {
+
+      document.getElementById("userRows").innerHTML =
+        "<tr><td colspan='3'>Unable to load employees</td></tr>";
+
+      document.getElementById("createStatus").innerText =
+        data.error || "Unable to load employees";
+    }
+
+    loadScans();
+  }
+
+  // CREATE USER RESPONSE
+  else if (action === "createUser") {
+
+    document.getElementById("createStatus").innerText =
+      data.message || data.error || "Done";
+
+    if (data.ok) {
+      document.getElementById("newID").value = "";
+      document.getElementById("newPassword").value = "";
+      loadUsers();
+    }
+  }
+
+  // UPDATE USER RESPONSE
+  else if (action === "updateUser") {
+
+    document.getElementById("updateStatus").innerText =
+      data.message || data.error || "Done";
+
+    if (data.ok) {
+      document.getElementById("updatePassword").value = "";
+      document.getElementById("updateActive").value = "";
+      loadUsers();
+    }
+  }
+
+  // SCAN RECORDS RESPONSE
+  else if (action === "getScans") {
+
+    if (data.ok) {
+      displayScans(data.records || []);
+    } else {
+      document.getElementById("scanStatus").innerText =
+        data.error || "Error loading records";
+    }
+  }
+
+});
+
+// CREATE EMPLOYEE
+function createEmployee() {
+
+  if (userRole !== "admin") return;
+
+  const id = document.getElementById("newID").value.trim();
+  const pass = document.getElementById("newPassword").value;
+  const role = document.getElementById("newRole").value;
+
+  if (!id || !pass) {
+    document.getElementById("createStatus").innerText =
+      "Enter Employee ID and Password.";
+    return;
+  }
+
+  document.getElementById("createStatus").innerText =
+    "Creating account and Scanner Sheet...";
+
+  sendRequest("createUser", {
+    newID: id,
+    newPassword: pass,
+    newRole: role
   });
-  document.getElementById("updateStatus").textContent=r.message||(r.success?"Updated":"Failed");
-  loadUsers();
- }catch(e){document.getElementById("updateStatus").textContent=e.message;}
 }
 
-async function loadUsers(){
- try{
-  const r=await sendRequest("listUsers");
-  const users=r.users||r.data||[];
-  document.getElementById("userRows").innerHTML=users.map(u=>
-   `<tr><td>${esc(u.id||u.userID)}</td><td>${esc(u.role)}</td><td>${esc(u.active)}</td></tr>`
-  ).join("");
- }catch(e){document.getElementById("createStatus").textContent=e.message;}
+// LOAD USERS
+function loadUsers() {
+
+  if (userRole !== "admin") return;
+
+  document.getElementById("userRows").innerHTML =
+    "<tr><td colspan='3'>Loading...</td></tr>";
+
+  sendRequest("listUsers");
 }
 
-async function loadScans(){
- try{
-  const r=await sendRequest("getScans");
-  allScans=r.records||r.scans||r.data||[];
-  document.getElementById("scanRows").innerHTML=allScans.map(x=>
-   `<tr>${[
-    x.cartonNumber||x["Carton Number"],x.department||x["Department"],
-    x.entryDate||x["Entry Date"],x.disposalDate||x["Disposal Date"],
-    x.description||x["Description"],x.rackNumber||x["Rack Number"],
-    x.row||x["Row"],x.storeName||x["Store Name"],x.floor||x["Floor"],
-    x.scannedBy||x["Scanned By"],x.scanTime||x["Scan Time"]
-   ].map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`
-  ).join("");
-  document.getElementById("scanStatus").textContent="Total Records: "+allScans.length;
- }catch(e){document.getElementById("scanStatus").textContent=e.message;}
+// DISPLAY USERS
+function displayUsers(users) {
+
+  const tbody = document.getElementById("userRows");
+  tbody.innerHTML = "";
+
+  if (!users.length) {
+    tbody.innerHTML =
+      "<tr><td colspan='3'>No employees found</td></tr>";
+    return;
+  }
+
+  users.forEach(user => {
+
+    const tr = document.createElement("tr");
+
+    [user.id, user.role, user.active].forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value || "";
+      tr.appendChild(td);
+    });
+
+    tr.addEventListener("click", () => {
+      document.getElementById("targetID").value = user.id;
+    });
+
+    tbody.appendChild(tr);
+  });
 }
 
-function copyAllScans(){
- const headers=["Carton Number","Department","Entry Date","Disposal Date","Description","Rack Number","Row","Store Name","Floor","Scanned By","Scan Time"];
- const rows=allScans.map(x=>[
-  x.cartonNumber||x["Carton Number"],x.department||x["Department"],
-  x.entryDate||x["Entry Date"],x.disposalDate||x["Disposal Date"],
-  x.description||x["Description"],x.rackNumber||x["Rack Number"],
-  x.row||x["Row"],x.storeName||x["Store Name"],x.floor||x["Floor"],
-  x.scannedBy||x["Scanned By"],x.scanTime||x["Scan Time"]
- ]);
- const textData=[headers,...rows].map(r=>r.join("\t")).join("\n");
- navigator.clipboard.writeText(textData).then(()=>{
-  document.getElementById("scanStatus").textContent="All records copied.";
- }).catch(()=>document.getElementById("scanStatus").textContent="Copy failed.");
+// UPDATE EMPLOYEE
+function updateEmployee() {
+
+  if (userRole !== "admin") return;
+
+  const id = document.getElementById("targetID").value.trim();
+  const pass = document.getElementById("updatePassword").value;
+  const active = document.getElementById("updateActive").value;
+
+  if (!id) {
+    document.getElementById("updateStatus").innerText =
+      "Enter or select an Employee ID.";
+    return;
+  }
+
+  if (!pass && !active) {
+    document.getElementById("updateStatus").innerText =
+      "Enter a new password or choose a status.";
+    return;
+  }
+
+  document.getElementById("updateStatus").innerText = "Updating...";
+
+  sendRequest("updateUser", {
+    targetID: id,
+    newPassword: pass,
+    active: active
+  });
 }
 
-function downloadExcel(){
- const headers=["Carton Number","Department","Entry Date","Disposal Date","Description","Rack Number","Row","Store Name","Floor","Scanned By","Scan Time"];
- const rows=allScans.map(x=>({
-  "Carton Number":x.cartonNumber||x["Carton Number"],
-  "Department":x.department||x["Department"],
-  "Entry Date":x.entryDate||x["Entry Date"],
-  "Disposal Date":x.disposalDate||x["Disposal Date"],
-  "Description":x.description||x["Description"],
-  "Rack Number":x.rackNumber||x["Rack Number"],
-  "Row":x.row||x["Row"],"Store Name":x.storeName||x["Store Name"],
-  "Floor":x.floor||x["Floor"],"Scanned By":x.scannedBy||x["Scanned By"],
-  "Scan Time":x.scanTime||x["Scan Time"]
- }));
- const ws=XLSX.utils.json_to_sheet(rows,{header:headers});
- const wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,ws,"Scanner Records");
- XLSX.writeFile(wb,"Carton_Scanner_Records.xlsx");
+// LOAD SCAN RECORDS
+function loadScans() {
+
+  if (!authToken) return;
+
+  document.getElementById("scanStatus").innerText =
+    "Loading records...";
+
+  sendRequest("getScans");
 }
+
+// DISPLAY SCAN RECORDS
+function displayScans(records) {
+
+  const tbody = document.getElementById("scanRows");
+  tbody.innerHTML = "";
+
+  allScanRecords = records || [];
+
+  document.getElementById("scanStatus").innerText =
+    "Total records: " + allScanRecords.length;
+
+  if (!allScanRecords.length) {
+    tbody.innerHTML =
+      "<tr><td colspan='11'>No scan records found</td></tr>";
+    return;
+  }
+
+  allScanRecords.forEach(record => {
+
+    const tr = document.createElement("tr");
+
+    for (let i = 0; i < 11; i++) {
+      const td = document.createElement("td");
+      td.textContent = record[i] || "";
+      tr.appendChild(td);
+    }
+
+    tbody.appendChild(tr);
+  });
+}
+
+// ADD CARTON TO PENDING LIST
+function addToPending(lines) {
+
+  if (pendingCartons.length >= 200) {
+
+    document.getElementById("status").innerText =
+      "Maximum 200 Cartons reached. Submit this Batch first.";
+
+    return;
+  }
+
+  const cartonNumber = String(lines[0]).trim();
+
+  // Duplicate Check: শুধু বর্তমান Pending Batch
+  const duplicate = pendingCartons.some(item =>
+    String(item.carton).trim().toLowerCase() ===
+    cartonNumber.toLowerCase()
+  );
+
+  if (duplicate) {
+
+    // Duplicate হলে একবার সতর্ক Beep
+    playScanSound("duplicate");
+
+    document.getElementById("status").innerText =
+      "DUPLICATE CARTON! Already in Pending List: " + cartonNumber;
+
+    return;
+  }
+
+  const carton = {
+
+    carton: lines[0],
+    department: lines[1],
+    entry: lines[2],
+    disposal: lines[3],
+    description: lines.slice(4).join(" "),
+
+    scanTime: new Date().toISOString()
+  };
+
+  pendingCartons.push(carton);
+
+  // নতুন Carton হলে একবার মিষ্টি Beep
+  playScanSound("success");
+
+  displayPending();
+
+  document.getElementById("status").innerText =
+    "Added to Pending: " + carton.carton;
+
+  document.getElementById("batchStatus").innerText = "";
+}
+
+// DISPLAY PENDING CARTONS
+function displayPending() {
+
+  const tbody = document.getElementById("pendingRows");
+
+  tbody.innerHTML = "";
+
+  document.getElementById("pendingCount").innerText =
+    pendingCartons.length;
+
+  if (!pendingCartons.length) {
+    tbody.innerHTML =
+      "<tr><td colspan='6'>No pending cartons</td></tr>";
+    return;
+  }
+
+  pendingCartons.forEach((item, index) => {
+
+    const tr = document.createElement("tr");
+
+    const values = [
+      item.carton,
+      item.department,
+      item.entry,
+      item.disposal,
+      item.description
+    ];
+
+    values.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value || "";
+      tr.appendChild(td);
+    });
+
+    const actionTd = document.createElement("td");
+
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "Remove";
+    removeBtn.className = "red smallBtn";
+
+    removeBtn.onclick = function() {
+      removePending(index);
+    };
+
+    actionTd.appendChild(removeBtn);
+    tr.appendChild(actionTd);
+
+    tbody.appendChild(tr);
+  });
+}
+
+// REMOVE ONE PENDING CARTON
+function removePending(index) {
+
+  if (batchSubmitting) return;
+
+  pendingCartons.splice(index, 1);
+  displayPending();
+}
+
+// CLEAR PENDING
+function clearPending() {
+
+  if (batchSubmitting) return;
+  if (!pendingCartons.length) return;
+
+  if (!confirm("Are you sure you want to clear all pending cartons?")) {
+    return;
+  }
+
+  pendingCartons = [];
+  displayPending();
+
+  document.getElementById("batchStatus").innerText =
+    "Pending list cleared.";
+
+  lastCode = "";
+}
+
+// SUBMIT ALL CARTONS
+function submitBatch() {
+
+  if (batchSubmitting) return;
+
+  if (requestType) {
+    alert("Please wait for the previous request to finish.");
+    return;
+  }
+
+  if (pendingCartons.length === 0) {
+    document.getElementById("batchStatus").innerText =
+      "Please scan Cartons first.";
+    return;
+  }
+
+  if (pendingCartons.length > 200) {
+    document.getElementById("batchStatus").innerText =
+      "Maximum 200 Cartons allowed.";
+    return;
+  }
+
+  const rackNumber =
+    document.getElementById("rackNumber").value.trim();
+
+  const row =
+    document.getElementById("rackRow").value;
+
+  const storeName =
+    document.getElementById("storeName").value.trim();
+
+  const floor =
+    document.getElementById("floor").value.trim();
+
+  if (!rackNumber || !row || !storeName || !floor) {
+    document.getElementById("batchStatus").innerText =
+      "Please fill Rack Number, Row, Store Name and Floor.";
+    return;
+  }
+
+  if (!confirm(
+    "Submit " + pendingCartons.length +
+    " Cartons with this Location Information?"
+  )) {
+    return;
+  }
+
+  const batchData = {
+
+    cartons: pendingCartons,
+
+    location: {
+      rackNumber: rackNumber,
+      row: row,
+      storeName: storeName,
+      floor: floor
+    }
+  };
+
+  batchSubmitting = true;
+
+  document.getElementById("submitBatchBtn").disabled = true;
+
+  document.getElementById("batchStatus").innerText =
+    "Submitting " + pendingCartons.length + " Cartons... Please wait.";
+
+  sendRequest("saveBatch", {
+    payload: JSON.stringify(batchData)
+  });
+
+  if (!requestType) {
+    batchSubmitting = false;
+    document.getElementById("submitBatchBtn").disabled = false;
+  }
+}
+
+// COPY ALL RECORDS
+async function copyAllScans() {
+
+  if (!allScanRecords.length) {
+    alert("No scan records available!");
+    return;
+  }
+
+  const headers = [
+    "Carton Number",
+    "Department",
+    "Entry Date",
+    "Disposal Date",
+    "Description",
+    "Rack Number",
+    "Row",
+    "Store Name",
+    "Floor",
+    "Scanned By",
+    "Scan Time"
+  ];
+
+  const rows = [
+    headers,
+    ...allScanRecords
+  ];
+
+  const text = rows.map(row =>
+    row.map(value =>
+      String(value ?? "")
+        .replace(/\t/g, " ")
+        .replace(/\r?\n/g, " ")
+    ).join("\t")
+  ).join("\n");
+
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("All records copied successfully! Paste in Google Sheets or Excel.");
+  } catch (error) {
+    alert("Copy failed. Please use the HTTPS website in Chrome.");
+  }
+}
+
+// DOWNLOAD EXCEL
+function downloadExcel() {
+
+  if (!allScanRecords.length) {
+    alert("No scan records available!");
+    return;
+  }
+
+  if (typeof XLSX === "undefined") {
+    alert("Excel library not loaded. Check your internet connection.");
+    return;
+  }
+
+  const headers = [
+    "Carton Number",
+    "Department",
+    "Entry Date",
+    "Disposal Date",
+    "Description",
+    "Rack Number",
+    "Row",
+    "Store Name",
+    "Floor",
+    "Scanned By",
+    "Scan Time"
+  ];
+
+  const worksheet = XLSX.utils.aoa_to_sheet([
+    headers,
+    ...allScanRecords
+  ]);
+
+  worksheet["!cols"] = [
+    {wch: 18},
+    {wch: 18},
+    {wch: 18},
+    {wch: 18},
+    {wch: 30},
+    {wch: 16},
+    {wch: 14},
+    {wch: 18},
+    {wch: 18},
+    {wch: 18},
+    {wch: 22}
+  ];
+
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    "Scanner Records"
+  );
+
+  XLSX.writeFile(
+    workbook,
+    "Carton_Scanner_Records.xlsx"
+  );
+}
+
+// START CAMERA
+async function startCamera() {
+
+  if (!authToken) return;
+
+  try {
+
+    await unlockAudio();
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Open the HTTPS website in Chrome.");
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+
+      video: {
+        facingMode: {ideal: "environment"}
+      },
+
+      audio: false
+    });
+
+    video.srcObject = stream;
+
+    await video.play();
+
+    cameraRunning = true;
+
+    document.getElementById("startBtn").style.display = "none";
+
+    document.getElementById("status").innerText =
+      "Camera ready. Scan QR.";
+
+    scanQR();
+
+  } catch (error) {
+
+    document.getElementById("status").innerText =
+      "Camera Error: " + error.name + " - " + error.message;
+  }
+}
+
+// SCAN QR
+function scanQR() {
+
+  if (!cameraRunning) return;
+
+  if (
+    video.readyState === video.HAVE_ENOUGH_DATA &&
+    !batchSubmitting
+  ) {
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    if (canvas.width && canvas.height) {
+
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const imageData = ctx.getImageData(
+        0, 0, canvas.width, canvas.height
+      );
+
+      const code = jsQR(
+        imageData.data,
+        imageData.width,
+        imageData.height,
+        {inversionAttempts: "attemptBoth"}
+      );
+
+      if (code) {
+
+        if (code.data !== lastCode) {
+
+          lastCode = code.data;
+
+          const raw = code.data.trim();
+
+          const lines = raw.includes("|")
+            ? raw.split("|").map(x => x.trim())
+            : raw.split(/\r?\n/).map(x => x.trim());
+
+          if (
+            lines.length >= 5 &&
+            lines.slice(0, 5).every(Boolean)
+          ) {
+
+            addToPending(lines);
+
+          } else {
+
+            document.getElementById("status").innerText =
+              "Invalid QR data. Check QR format.";
+          }
+        }
+
+      } else {
+
+        // QR Camera থেকে সরালে পরের Scan-এর অনুমতি
+        lastCode = "";
+      }
+    }
+  }
+
+  if (cameraRunning) {
+    requestAnimationFrame(scanQR);
+  }
+}
+
+// LOGOUT
+function logoutUser() {
+
+  if (pendingCartons.length > 0) {
+
+    if (!confirm(
+      "You have " + pendingCartons.length +
+      " unsaved pending Cartons. Logout anyway?"
+    )) {
+      return;
+    }
+  }
+
+  cameraRunning = false;
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+  }
+
+  stream = null;
+
+  authToken = "";
+  employeeName = "";
+  userRole = "";
+
+  lastCode = "";
+  requestType = "";
+  batchSubmitting = false;
+
+  if (requestTimer) clearTimeout(requestTimer);
+
+  video.srcObject = null;
+
+  document.getElementById("scanner").style.display = "none";
+  document.getElementById("adminPanel").style.display = "none";
+  document.getElementById("recordsPanel").style.display = "none";
+
+  document.getElementById("login").style.display = "block";
+
+  document.getElementById("employeeId").value = "";
+  document.getElementById("password").value = "";
+
+  document.getElementById("loginStatus").innerText = "Logged out";
+
+  document.getElementById("loginBtn").disabled = false;
+  document.getElementById("startBtn").style.display = "block";
+
+  document.getElementById("count").innerText = "0";
+  document.getElementById("pendingCount").innerText = "0";
+
+  document.getElementById("userRows").innerHTML = "";
+  document.getElementById("scanRows").innerHTML = "";
+  document.getElementById("pendingRows").innerHTML =
+    "<tr><td colspan='6'>No pending cartons</td></tr>";
+
+  document.getElementById("scanStatus").innerText = "";
+  document.getElementById("batchStatus").innerText = "";
+
+  document.getElementById("rackNumber").value = "";
+  document.getElementById("rackRow").value = "";
+  document.getElementById("storeName").value = "";
+  document.getElementById("floor").value = "";
+
+  allScanRecords = [];
+  pendingCartons = [];
+  saved = 0;
+}
+
 </script>
+
 </body>
 </html>
-
