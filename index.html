@@ -40,62 +40,136 @@ body {
   min-height: 100vh;
 }
 
-/* ================ LOGIN PAGE ================ */
+/* ================ RESPONSIVE LOGIN DESIGN ================ */
 
 #login {
   min-height: 100vh;
+  min-height: 100svh;
   width: 100%;
-  background:
-    linear-gradient(rgba(15,23,42,.15),rgba(15,23,42,.15)),
-    url("login-bg.jpg") center/cover no-repeat;
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  padding: 45px 7%;
-  position: relative;
+  justify-content: center;
+  padding: 125px 18px 75px;
+
+  background:
+    linear-gradient(rgba(15,23,42,.12),rgba(15,23,42,.18)),
+    url("login-bg.jpg") center center / cover no-repeat;
 }
 
+/* TOP INTERTEK HEADER */
+.login-brand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 105px;
+  padding: 17px 6%;
+  background: rgba(255,255,255,.94);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.login-brand::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 38px;
+  background: var(--yellow);
+  clip-path: polygon(0 65%, 30% 55%, 53% 0, 100% 0, 100% 30%, 58% 30%, 32% 100%, 0 100%);
+}
+
+.login-brand::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 25px;
+  background: var(--dark);
+  clip-path: polygon(0 85%, 30% 75%, 54% 0, 100% 0, 100% 28%, 57% 28%, 32% 100%, 0 100%);
+}
+
+.login-logo {
+  position: relative;
+  z-index: 3;
+  color: #111827;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.login-logo small {
+  display: block;
+  margin-top: 5px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .3px;
+}
+
+.login-mark {
+  position: relative;
+  z-index: 3;
+  width: 43px;
+  height: 43px;
+  border: 3px solid #111827;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111827;
+  font-size: 24px;
+  font-weight: 800;
+  transform: rotate(-15deg);
+}
+
+/* LOGIN CARD */
 .login-card {
   width: 100%;
-  max-width: 410px;
-  margin-top: 45px;
-  padding: 68px 28px 28px;
+  max-width: 390px;
+  margin: 0;
+  padding: 68px 25px 24px;
   position: relative;
   text-align: center;
-  border-radius: 22px;
-  background: rgba(255,255,255,.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border-radius: 20px;
+  background: rgba(255,255,255,.70);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 2px solid rgba(255,255,255,.9);
-  box-shadow: 0 18px 45px rgba(0,0,0,.25);
+  box-shadow: 0 15px 40px rgba(0,0,0,.28);
 }
 
 .qr-circle {
   position: absolute;
-  width: 108px;
-  height: 108px;
-  top: -54px;
+  width: 94px;
+  height: 94px;
+  top: -47px;
   left: 50%;
   transform: translateX(-50%);
   border-radius: 50%;
   background: #fff;
-  border: 6px solid var(--dark);
-  box-shadow: 0 0 0 6px var(--yellow), 0 8px 20px rgba(0,0,0,.25);
+  border: 5px solid var(--dark);
+  box-shadow: 0 0 0 5px var(--yellow), 0 7px 18px rgba(0,0,0,.25);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .qr-circle i {
-  font-size: 52px;
+  font-size: 46px;
   color: var(--dark);
 }
 
 .login-title {
-  font-size: 27px;
+  font-size: 25px;
   font-weight: 800;
   color: #0F172A;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .yellow-divider {
@@ -103,17 +177,17 @@ body {
   width: 100%;
   background: var(--yellow);
   border-radius: 5px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .input-box {
   display: flex;
   align-items: center;
-  background: rgba(255,255,255,.9);
+  background: rgba(255,255,255,.85);
   border: 1.5px solid #CBD5E1;
-  border-radius: 12px;
-  padding: 8px 14px;
-  margin-bottom: 16px;
+  border-radius: 11px;
+  padding: 7px 12px;
+  margin-bottom: 12px;
 }
 
 .input-box:focus-within {
@@ -122,8 +196,8 @@ body {
 }
 
 .input-icon {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   border-radius: 8px;
   background: var(--navy);
@@ -131,7 +205,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 12px;
+  margin-right: 10px;
 }
 
 .input-box input {
@@ -141,7 +215,7 @@ body {
   outline: 0;
   background: transparent;
   color: var(--dark);
-  font-size: 15px;
+  font-size: 14px;
   padding: 7px 0;
 }
 
@@ -153,29 +227,128 @@ body {
 
 .btn-login {
   width: 100%;
-  padding: 13px;
-  margin-top: 6px;
+  padding: 12px;
+  margin-top: 5px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--yellow);
   color: var(--dark);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 6px 15px rgba(255,198,0,.4);
+  box-shadow: 0 5px 14px rgba(255,198,0,.35);
 }
 
-.btn-login:hover { background: var(--yellow-hover); }
-.btn-login:disabled { opacity: .6; cursor: not-allowed; }
+.btn-login:hover {
+  background: var(--yellow-hover);
+}
+
+.btn-login:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
 
 #loginStatus {
-  margin-top: 14px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(255,255,255,.8);
+  display: inline-block;
+  margin-top: 13px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.85);
   color: var(--dark);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
+}
+
+/* LOGIN FOOTER */
+.login-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 13px 10px;
+  background: rgba(17,24,39,.94);
+  border-top: 3px solid var(--yellow);
+  color: #CBD5E1;
+  text-align: center;
+  font-size: 10px;
+  z-index: 2;
+}
+
+.login-footer strong {
+  color: var(--yellow);
+}
+
+/* MOBILE */
+@media(max-width:520px) {
+  #login {
+    padding: 115px 16px 75px;
+    background-position: 55% center;
+  }
+
+  .login-brand {
+    height: 90px;
+    padding: 14px 18px;
+  }
+
+  .login-logo {
+    font-size: 23px;
+  }
+
+  .login-logo small {
+    font-size: 8px;
+  }
+
+  .login-mark {
+    width: 37px;
+    height: 37px;
+    font-size: 20px;
+  }
+
+  .login-card {
+    max-width: 360px;
+    padding: 61px 18px 20px;
+  }
+
+  .qr-circle {
+    width: 84px;
+    height: 84px;
+    top: -42px;
+  }
+
+  .qr-circle i {
+    font-size: 40px;
+  }
+
+  .login-title {
+    font-size: 22px;
+  }
+
+  .login-footer {
+    font-size: 9px;
+    padding: 11px 6px;
+  }
+}
+
+@media(max-height:650px) {
+  #login {
+    padding-top: 105px;
+    padding-bottom: 65px;
+  }
+
+  .login-card {
+    padding-top: 55px;
+    padding-bottom: 15px;
+  }
+
+  .qr-circle {
+    width: 76px;
+    height: 76px;
+    top: -38px;
+  }
+
+  .qr-circle i {
+    font-size: 36px;
+  }
 }
 
 /* ================ DASHBOARD ================ */
@@ -600,6 +773,16 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
 <!-- ================= LOGIN PAGE ================= -->
 
 <section id="login">
+
+  <div class="login-brand">
+    <div class="login-logo">
+      intertek
+      <small>Total Quality. Assured.</small>
+    </div>
+
+    <div class="login-mark">S</div>
+  </div>
+
   <div class="login-card">
 
     <div class="qr-circle">
@@ -610,13 +793,19 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
     <div class="yellow-divider"></div>
 
     <div class="input-box">
-      <span class="input-icon"><i class="fa-solid fa-user"></i></span>
-      <input id="employeeId" type="text" placeholder="Employee ID" autocomplete="username">
+      <span class="input-icon">
+        <i class="fa-solid fa-user"></i>
+      </span>
+      <input id="employeeId" type="text"
+        placeholder="Username" autocomplete="username">
     </div>
 
     <div class="input-box">
-      <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
-      <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+      <span class="input-icon">
+        <i class="fa-solid fa-lock"></i>
+      </span>
+      <input id="password" type="password"
+        placeholder="Password" autocomplete="current-password">
       <span class="toggle-password" onclick="togglePassword()">
         <i id="passwordEye" class="fa-solid fa-eye"></i>
       </span>
@@ -628,8 +817,13 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
 
     <p id="loginStatus">Enter ID and Password</p>
   </div>
-</section>
 
+  <div class="login-footer">
+    Design & Developed by:
+    <strong>Md. Jakir Hossain</strong>
+  </div>
+
+</section>
 <!-- ================= DASHBOARD ================= -->
 
 <div id="appDashboard">
