@@ -1,1313 +1,651 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carton QR Scanner</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intertek - Carton QR Scanner</title>
+  <!-- Google Fonts & FontAwesome Icons -->
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="https://cloudflare.com">
+  
+  <style>
+    :root {
+      --intertek-yellow: #FFD200;
+      --intertek-yellow-hover: #e6bd00;
+      --intertek-navy: #0F2537;
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.6);
+      --text-dark: #1E293B;
+      --text-muted: #64748B;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
 
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
 
-<style>
-body {
-  font-family: Arial;
-  background: #f2f4f7;
-  text-align: center;
-  padding: 12px;
-  margin: 0;
-}
-.panel {
-  max-width: 900px;
-  margin: 15px auto;
-  background: white;
-  padding: 18px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px #ddd;
-}
-input, button, select {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  margin: 7px 0;
-  font-size: 16px;
-  border-radius: 7px;
-}
-input, select { border: 1px solid #bbb; }
-button {
-  border: 0;
-  background: #087b42;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-button:disabled { opacity: .6; cursor: not-allowed; }
-.logout { background: #b52b2b; }
-.blue { background: #1769aa; }
-.orange { background: #d47700; }
-.red { background: #b52b2b; }
-video {
-  width: 100%;
-  border-radius: 10px;
-  background: #111;
-}
-#scanner, #adminPanel, #recordsPanel { display: none; }
-#status { font-size: 16px; margin: 15px; }
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  margin-top: 10px;
-}
-th, td {
-  border: 1px solid #ddd;
-  padding: 7px;
-  word-break: break-word;
-}
-th { background: #087b42; color: white; }
-.tableWrap { overflow-x: auto; }
-.sectionTitle {
-  background: #edf5ef;
-  padding: 10px;
-  border-radius: 7px;
-}
-.actionButtons {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.actionButtons button { flex: 1; min-width: 140px; }
-.locationBox {
-  background: #f7faf8;
-  border: 1px solid #d8e5dc;
-  padding: 12px;
-  border-radius: 10px;
-  margin-top: 15px;
-  text-align: left;
-}
-.locationBox label {
-  display: block;
-  font-weight: bold;
-  margin-top: 8px;
-}
-.locationBox input, .locationBox select { margin-top: 5px; }
-.smallBtn {
-  width: auto;
-  padding: 7px 12px;
-  font-size: 12px;
-  margin: 2px;
-}
-.pendingCount {
-  font-size: 20px;
-  font-weight: bold;
-  color: #087b42;
-}
-.note { color: #555; font-size: 13px; }
-</style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(rgba(15, 37, 55, 0.45), rgba(15, 37, 55, 0.65)),
+                  url('https://unsplash.com') center/cover no-repeat fixed;
+      color: var(--text-dark);
+    }
+
+    /* --- Curved Top Header --- */
+    .top-header {
+      background: #ffffff;
+      padding: 16px 24px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 5px solid var(--intertek-yellow);
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      position: relative;
+      z-index: 10;
+    }
+
+    .brand-left h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #111;
+      line-height: 1;
+    }
+
+    .brand-left p {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #444;
+      margin-top: 3px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #111;
+    }
+
+    /* --- Main Container --- */
+    .app-container {
+      flex: 1;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* --- Frosted Glass Card --- */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      margin-bottom: 20px;
+    }
+
+    /* --- Login Screen Specific --- */
+    .login-wrapper {
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .qr-circle-icon {
+      width: 78px;
+      height: 78px;
+      background: #fff;
+      border-radius: 50%;
+      border: 4px solid var(--intertek-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: -60px auto 14px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+      font-size: 2.1rem;
+      color: var(--intertek-navy);
+    }
+
+    .card-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--intertek-navy);
+      margin-bottom: 8px;
+    }
+
+    .yellow-bar {
+      height: 4px;
+      width: 70%;
+      background: var(--intertek-yellow);
+      margin: 0 auto 20px;
+      border-radius: 4px;
+    }
+
+    /* --- Form Inputs --- */
+    .input-group {
+      position: relative;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .input-group i.left-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--intertek-navy);
+      font-size: 1rem;
+    }
+
+    .input-group i.right-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text-dark);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-control.has-icon {
+      padding-left: 42px;
+    }
+
+    .form-control:focus {
+      border-color: var(--intertek-navy);
+    }
+
+    /* --- Buttons --- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-yellow {
+      background: var(--intertek-yellow);
+      color: #111;
+      box-shadow: 0 4px 12px rgba(255, 210, 0, 0.35);
+    }
+
+    .btn-yellow:hover {
+      background: var(--intertek-yellow-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-navy {
+      background: var(--intertek-navy);
+      color: #fff;
+    }
+
+    .btn-navy:hover {
+      background: #183852;
+    }
+
+    .btn-green {
+      background: #16A34A;
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+    }
+
+    .helper-badge {
+      display: inline-block;
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* --- Dashboard Top Action Bar --- */
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 2px solid rgba(15, 37, 55, 0.1);
+      padding-bottom: 8px;
+    }
+
+    .section-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--intertek-navy);
+    }
+
+    /* --- Grid Layout for Location Inputs --- */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* --- Responsive Tables --- */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      background: #fff;
+      border-radius: var(--radius-md);
+      border: 1px solid #E2E8F0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--intertek-navy);
+      color: #fff;
+      padding: 10px 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #E2E8F0;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .empty-state i {
+      font-size: 2rem;
+      color: var(--intertek-navy);
+      opacity: 0.5;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    /* --- Utility Class to Switch Screens --- */
+    .hidden {
+      display: none !important;
+    }
+
+    /* --- Curved Bottom Footer --- */
+    .bottom-footer {
+      background: var(--intertek-navy);
+      color: #fff;
+      text-align: center;
+      padding: 14px 16px;
+      border-top: 4px solid var(--intertek-yellow);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      font-size: 0.82rem;
+      font-style: italic;
+    }
+
+    /* --- Laptop / Desktop Adjustments --- */
+    @media (min-width: 768px) {
+      .top-header {
+        padding: 18px 48px 24px;
+      }
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+    }
+  </style>
 </head>
-
 <body>
 
-<h2>Carton QR Scanner</h2>
-
-<!-- LOGIN -->
-<div class="panel" id="login">
-  <h3>Login</h3>
-  <input id="employeeId" placeholder="Employee ID">
-  <input id="password" type="password" placeholder="Password">
-  <button id="loginBtn" onclick="loginUser()">Login</button>
-  <p id="loginStatus">Enter ID and Password</p>
-</div>
-
-<!-- SCANNER -->
-<div class="panel" id="scanner">
-
-  <h3 id="welcome"></h3>
-  <h4 id="role"></h4>
-
-  <button id="startBtn" onclick="startCamera()">Start QR Scan</button>
-  <button class="logout" onclick="logoutUser()">Logout</button>
-
-  <video id="video" autoplay playsinline muted></video>
-  <canvas id="canvas" hidden></canvas>
-
-  <h3 id="status">Press Start QR Scan</h3>
-
-  <hr>
-
-  <h3 class="sectionTitle">Pending Cartons</h3>
-
-  <p class="pendingCount">
-    Pending: <span id="pendingCount">0</span> / 200
-  </p>
-
-  <p class="note">
-    QR Scan করলে Carton এখানে জমা হবে। Submit করার আগে Google Sheet-এ Save হবে না।
-  </p>
-
-  <div class="tableWrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Carton Number</th>
-          <th>Department</th>
-          <th>Entry Date</th>
-          <th>Disposal Date</th>
-          <th>Description</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="pendingRows">
-        <tr><td colspan="6">No pending cartons</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <button class="red" onclick="clearPending()">Clear Pending Cartons</button>
-
-  <div class="locationBox">
-    <h3 class="sectionTitle">Batch Location Information</h3>
-
-    <label for="rackNumber">6. Rack Number</label>
-    <input id="rackNumber" placeholder="Example: R-01">
-
-    <label for="rackRow">7. Row</label>
-    <select id="rackRow">
-      <option value="">Select Row</option>
-      <option value="Bottom">Bottom</option>
-      <option value="Middle">Middle</option>
-      <option value="Top">Top</option>
-      <option value="All">All</option>
-    </select>
-
-    <label for="storeName">8. Store Name</label>
-    <input id="storeName" placeholder="Example: Store-A">
-
-    <label for="floor">9. Floor</label>
-    <input id="floor" placeholder="Example: Ground Floor / 1st Floor">
-  </div>
-
-  <button id="submitBatchBtn" onclick="submitBatch()">
-    Submit All Cartons
-  </button>
-
-  <p id="batchStatus"></p>
-
-  <hr>
-
-  <p>Successfully Saved Cartons: <span id="count">0</span></p>
-</div>
-
-<!-- ADMIN DASHBOARD -->
-<div class="panel" id="adminPanel">
-
-  <h2>Admin Dashboard</h2>
-
-  <h3 class="sectionTitle">Create Employee Account</h3>
-
-  <input id="newID" placeholder="New Employee ID">
-  <input id="newPassword" type="password" placeholder="New Password">
-
-  <select id="newRole">
-    <option value="employee">Employee</option>
-    <option value="admin">Admin</option>
-  </select>
-
-  <button onclick="createEmployee()">Create Account</button>
-  <p id="createStatus"></p>
-
-  <hr>
-
-  <h3 class="sectionTitle">Manage Employees</h3>
-
-  <button class="blue" onclick="loadUsers()">Refresh Employee List</button>
-
-  <div class="tableWrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Employee ID</th>
-          <th>Role</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody id="userRows">
-        <tr><td colspan="3">No data</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h4>Update Employee</h4>
-
-  <input id="targetID" placeholder="Employee ID to update">
-  <input id="updatePassword" type="password"
-         placeholder="New Password (optional)">
-
-  <select id="updateActive">
-    <option value="">Keep Current Status</option>
-    <option value="yes">Active</option>
-    <option value="no">Inactive</option>
-  </select>
-
-  <button class="orange" onclick="updateEmployee()">Update Employee</button>
-  <p id="updateStatus"></p>
-</div>
-
-<!-- ALL SCANNER RECORDS -->
-<div class="panel" id="recordsPanel">
-
-  <h3 class="sectionTitle">All Scanner Records</h3>
-
-  <button class="blue" onclick="loadScans()">Refresh Scan Records</button>
-
-  <div class="actionButtons">
-    <button onclick="copyAllScans()">Copy All Records</button>
-    <button class="orange" onclick="downloadExcel()">Download Excel</button>
-  </div>
-
-  <p id="scanStatus"></p>
-
-  <div class="tableWrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Carton Number</th>
-          <th>Department</th>
-          <th>Entry Date</th>
-          <th>Disposal Date</th>
-          <th>Description</th>
-          <th>Rack Number</th>
-          <th>Row</th>
-          <th>Store Name</th>
-          <th>Floor</th>
-          <th>Scanned By</th>
-          <th>Scan Time</th>
-        </tr>
-      </thead>
-      <tbody id="scanRows">
-        <tr><td colspan="11">No records</td></tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<!-- API CONNECTION -->
-<iframe name="apiFrame" id="apiFrame" hidden></iframe>
-
-<form id="apiForm" method="POST" target="apiFrame"
-action="https://script.google.com/macros/s/AKfycbzrEfMfTcn02IZPl1fsdAkXZX1y3mUSE2680xb3XkpGYearVD38H-lxNW4Fx64Zhdzw/exec">
-
-  <input type="hidden" name="action" id="action">
-  <input type="hidden" name="employeeId" id="formID">
-  <input type="hidden" name="password" id="formPassword">
-  <input type="hidden" name="token" id="token">
-  <input type="hidden" name="payload" id="payload">
-  <input type="hidden" name="newID" id="formNewID">
-  <input type="hidden" name="newPassword" id="formNewPassword">
-  <input type="hidden" name="newRole" id="formNewRole">
-  <input type="hidden" name="targetID" id="formTargetID">
-  <input type="hidden" name="active" id="formActive">
-</form>
-
-<script>
-
-const video = document.getElementById("video");
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-
-let authToken = "";
-let employeeName = "";
-let userRole = "";
-
-let stream = null;
-let lastCode = "";
-let saved = 0;
-
-let cameraRunning = false;
-let requestType = "";
-let requestTimer = null;
-
-let allScanRecords = [];
-let pendingCartons = [];
-let batchSubmitting = false;
-
-// =====================================
-// SCAN SOUND SYSTEM
-// =====================================
-
-let audioContext = null;
-
-async function unlockAudio() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-
-    if (!AudioCtx) return;
-
-    if (!audioContext) {
-      audioContext = new AudioCtx();
-    }
-
-    if (audioContext.state === "suspended") {
-      await audioContext.resume();
-    }
-
-  } catch (error) {
-    console.log("Audio initialization failed:", error);
-  }
-}
-
-// নতুন Carton = একবার মিষ্টি Beep
-// Duplicate = একবার ভারী সতর্ক Beep
-function playScanSound(type = "success") {
-
-  try {
-
-    if (!audioContext) return;
-
-    if (audioContext.state !== "running") {
-      audioContext.resume();
-    }
-
-    const now = audioContext.currentTime;
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-
-    if (type === "duplicate") {
-
-      // Duplicate Warning: একবার ভারী সতর্ক Sound
-      oscillator.type = "sawtooth";
-
-      oscillator.frequency.setValueAtTime(300, now);
-      oscillator.frequency.exponentialRampToValueAtTime(
-        150, now + 0.30
-      );
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(
-        0.30, now + 0.025
-      );
-      gain.gain.setValueAtTime(0.30, now + 0.12);
-      gain.gain.exponentialRampToValueAtTime(
-        0.0001, now + 0.35
-      );
-
-      oscillator.start(now);
-      oscillator.stop(now + 0.36);
-
-    } else {
-
-      // New Carton: একবার মিষ্টি ও পরিষ্কার Beep
-      oscillator.type = "sine";
-
-      oscillator.frequency.setValueAtTime(1100, now);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(
-        0.22, now + 0.02
-      );
-      gain.gain.exponentialRampToValueAtTime(
-        0.0001, now + 0.18
-      );
-
-      oscillator.start(now);
-      oscillator.stop(now + 0.19);
-    }
-
-  } catch (error) {
-    console.log("Scan sound error:", error);
-  }
-}
-
-// API REQUEST
-function sendRequest(action, fields = {}) {
-
-  if (requestType) {
-    alert("Please wait. Another request is processing.");
-    return false;
-  }
-
-  if (requestTimer) clearTimeout(requestTimer);
-
-  requestType = action;
-
-  document.getElementById("action").value = action;
-  document.getElementById("token").value = authToken;
-  document.getElementById("payload").value = fields.payload || "";
-
-  const mapping = {
-    employeeId: "formID",
-    password: "formPassword",
-    newID: "formNewID",
-    newPassword: "formNewPassword",
-    newRole: "formNewRole",
-    targetID: "formTargetID",
-    active: "formActive"
-  };
-
-  Object.keys(mapping).forEach(key => {
-    document.getElementById(mapping[key]).value =
-      fields[key] || "";
-  });
-
-  document.getElementById("apiForm").submit();
-
-  requestTimer = setTimeout(() => {
-
-    if (requestType === action) {
-
-      requestType = "";
-      requestTimer = null;
-
-      showActionError(
-        action,
-        "No response from server. Please try again."
-      );
-    }
-
-  }, 30000);
-
-  return true;
-}
-
-// ERROR MESSAGE
-function showActionError(action, message) {
-
-  if (action === "login") {
-
-    document.getElementById("loginBtn").disabled = false;
-    document.getElementById("loginStatus").innerText = message;
-
-  } else if (action === "saveBatch") {
-
-    batchSubmitting = false;
-    document.getElementById("submitBatchBtn").disabled = false;
-    document.getElementById("batchStatus").innerText = message;
-
-  } else if (action === "createUser") {
-
-    document.getElementById("createStatus").innerText = message;
-
-  } else if (action === "updateUser") {
-
-    document.getElementById("updateStatus").innerText = message;
-
-  } else if (action === "listUsers") {
-
-    document.getElementById("userRows").innerText = message;
-
-  } else if (action === "getScans") {
-
-    document.getElementById("scanStatus").innerText = message;
-
-  } else {
-
-    document.getElementById("status").innerText = message;
-  }
-}
-
-// LOGIN
-function loginUser() {
-
-  const id = document.getElementById("employeeId").value.trim();
-  const pass = document.getElementById("password").value;
-
-  if (!id || !pass) {
-    document.getElementById("loginStatus").innerText =
-      "Enter ID and Password";
-    return;
-  }
-
-  document.getElementById("loginBtn").disabled = true;
-  document.getElementById("loginStatus").innerText =
-    "Checking login...";
-
-  sendRequest("login", {
-    employeeId: id,
-    password: pass
-  });
-}
-
-// API RESPONSE
-window.addEventListener("message", function(event) {
-
-  const msg = event.data;
-
-  if (!msg || msg.type !== "CARTON_API") return;
-
-  const data = msg.data || {};
-  const action = requestType;
-
-  if (!action) return;
-
-  if (requestTimer) clearTimeout(requestTimer);
-
-  requestTimer = null;
-  requestType = "";
-
-  // LOGIN RESPONSE
-  if (action === "login") {
-
-    document.getElementById("loginBtn").disabled = false;
-
-    if (data.ok) {
-
-      authToken = data.token;
-      employeeName = data.name;
-      userRole = data.role;
-
-      document.getElementById("login").style.display = "none";
-      document.getElementById("scanner").style.display = "block";
-      document.getElementById("recordsPanel").style.display = "block";
-
-      document.getElementById("welcome").innerText =
-        "Welcome, " + employeeName;
-
-      document.getElementById("role").innerText =
-        "Role: " + userRole;
-
-      document.getElementById("status").innerText =
-        "Login successful. Start scanning.";
-
-      if (userRole === "admin") {
-        document.getElementById("adminPanel").style.display = "block";
-        loadUsers();
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="brand-left">
+      <h1>intertek</h1>
+      <p>Total Quality. Assured.</p>
+    </div>
+    <div class="brand-badge">in</div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- ==========================================
+         1. LOGIN SCREEN
+    =========================================== -->
+    <section id="login-screen" class="login-wrapper">
+      <div class="glass-card" style="margin-top: 40px;">
+        <div class="qr-circle-icon">
+          <i class="fa-solid fa-qrcode"></i>
+        </div>
+        <h2 class="card-title">Carton QR Scanner</h2>
+        <div class="yellow-bar"></div>
+
+        <div class="input-group">
+          <i class="fa-solid fa-user left-icon"></i>
+          <input type="text" id="login-id" class="form-control has-icon" placeholder="Employee ID (e.g. EMP-101 or admin)" />
+        </div>
+
+        <div class="input-group">
+          <i class="fa-solid fa-lock left-icon"></i>
+          <input type="password" id="login-pass" class="form-control has-icon" placeholder="Password" />
+          <i class="fa-solid fa-eye-slash right-icon" onclick="togglePassword()"></i>
+        </div>
+
+        <button class="btn btn-yellow btn-full" onclick="handleLogin()">
+          <i class="fa-solid fa-right-to-bracket"></i> Login
+        </button>
+
+        <div class="helper-badge">Enter ID and Password</div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         2. EMPLOYEE SCANNER DASHBOARD
+    =========================================== -->
+      <section id="scanner-screen" class="dashboard-container hidden">
+      <div class="top-action-row">
+        <button class="btn btn-yellow" style="flex: 1;" onclick="alert('QR Scanner Camera Opening...')">
+          <i class="fa-solid fa-qrcode"></i> Start QR Scan
+        </button>
+        <button class="btn btn-navy" onclick="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+
+      <div class="desktop-2col">
+        <!-- Pending Cartons Card -->
+        <div class="glass-card">
+          <div class="section-header">
+            <h3>Pending Cartons (0 / 200)</h3>
+            <button class="btn btn-sm" style="background: rgba(255,255,255,0.85); color: var(--intertek-navy);">Clear</button>
+          </div>
+          <div class="empty-scanner-box">
+            <i class="fa-solid fa-barcode"></i>
+            <p>Scan a carton QR code to add here<br><small style="color: #64748B;">Submit করার আগে Google Sheet-এ Save হবে না।</small></p>
+          </div>
+        </div>
+
+        <!-- Batch Location Information Card -->
+        <div class="glass-card">
+          <div class="section-header">
+            <h3>Batch Location Information</h3>
+          </div>
+          <div class="grid-2">
+            <input type="text" class="form-control" placeholder="Rack Number" />
+            <select class="form-control">
+              <option value="">Row (Select Row)</option>
+              <option value="Bottom">Bottom</option>
+              <option value="Middle">Middle</option>
+              <option value="Top">Top</option>
+              <option value="All">All</option>
+            </select>
+            <input type="text" class="form-control" placeholder="Store Name" />
+            <input type="text" class="form-control" placeholder="Floor" />
+          </div>
+
+          <button class="btn btn-yellow btn-full">Submit All Cartons</button>
+          <span class="saved-counter-badge">Successfully Saved Cartons: 0</span>
+        </div>
+      </div>
+
+      <!-- Bottom Carton Label Preview -->
+      <div class="carton-showcase">
+        <div class="carton-label-box">
+          <div class="carton-label-header">
+            <div>
+              <strong>intertek</strong>
+              <span>Total Quality. Assured.</span>
+            </div>
+            <div class="carton-mini-in">in</div>
+          </div>
+          <div class="carton-details-grid">
+            <table class="carton-table">
+              <tr><td class="lbl">CARTON NO:</td><td class="val">49020</td></tr>
+              <tr><td class="lbl">Department:</td><td class="val">GP-Textile</td></tr>
+              <tr><td class="lbl">Entry Date:</td><td class="val">22-12-2026</td></tr>
+              <tr><td class="lbl">Disposal Date:</td><td class="val">22-06-2027</td></tr>
+              <tr><td class="lbl">Description:</td><td class="val">Document</td></tr>
+            </table>
+            <div class="carton-qr-box">
+              <i class="fa-solid fa-qrcode"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         3. ADMIN DASHBOARD
+    =========================================== -->
+    <section id="admin-screen" class="dashboard-container hidden">
+      <div class="top-action-row">
+        <h2 style="font-size: 1.4rem; font-weight: 800; color: #ffffff; text-shadow: 0 2px 6px rgba(0,0,0,0.45);">Admin Dashboard</h2>
+        <button class="btn btn-navy btn-sm" onclick="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+
+      <div class="desktop-2col">
+        <!-- Create Employee Account -->
+        <div class="glass-card">
+          <div class="section-header">
+            <h3>Create Employee Account</h3>
+          </div>
+          <div class="input-group">
+            <i class="fa-solid fa-user left-icon"></i>
+            <input type="text" class="form-control has-icon" placeholder="Employee ID" />
+          </div>
+          <div class="input-group">
+            <i class="fa-solid fa-lock left-icon"></i>
+            <input type="password" class="form-control has-icon" placeholder="Password" />
+          </div>
+          <div class="input-group">
+            <select class="form-control">
+              <option value="Employee">Role (Employee / Admin)</option>
+              <option value="Employee">Employee</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <button class="btn btn-yellow btn-full">Create Account</button>
+        </div>
+
+        <!-- Manage Employees -->
+        <div class="glass-card">
+          <div class="section-header">
+            <h3>Manage Employees</h3>
+            <button class="btn btn-sm" style="background: #fff; border: 1px solid #CBD5E1;">
+              <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee ID</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>EMP-101</td>
+                  <td>Employee</td>
+                  <td><span class="badge-active">Active</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Scanner Records -->
+      <div class="glass-card">
+        <div class="section-header" style="flex-wrap: wrap; gap: 8px;">
+          <h3>All Scanner Records</h3>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-sm" style="background: #fff; border: 1px solid #CBD5E1;">
+              <i class="fa-regular fa-copy"></i> Copy Records
+            </button>
+            <button class="btn btn-green btn-sm">
+              <i class="fa-solid fa-file-excel"></i> Download Excel
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Carton No</th>
+                <th>Dept</th>
+                <th>Entry Date</th>
+                <th>Disposal Date</th>
+                <th>Rack</th>
+                <th>Row</th>
+                <th>Store</th>
+                <th>Floor</th>
+                <th>Scanned By</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>49020</td>
+                <td>GP-Textile</td>
+                <td>22-12-2026</td>
+                <td>22-06-2027</td>
+                <td>R-04</td>
+                <td>Middle</td>
+                <td>Store-A</td>
+                <td>2nd</td>
+                <td>EMP-101</td>
+              </tr>
+              <tr>
+                <td>49021</td>
+                <td>GP-Textile</td>
+                <td>22-12-2026</td>
+                <td>22-06-2027</td>
+                <td>R-02</td>
+                <td>Top</td>
+                <td>Store-A</td>
+                <td>1st</td>
+                <td>EMP-102</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Curved Bottom Footer -->
+  <footer class="bottom-footer-wrapper">
+    <div class="bottom-footer">
+      Design &amp; Developed by: Md. Jakir Hossain
+    </div>
+  </footer>
+
+  <!-- Screen Switching & Password Toggle Script -->
+  <script>
+    function togglePassword() {
+      const passInput = document.getElementById('login-pass');
+      const eyeIcon = document.getElementById('eye-icon');
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
       } else {
-        loadScans();
-      }
-
-    } else {
-
-      document.getElementById("loginStatus").innerText =
-        data.error || "Login failed";
-    }
-  }
-
-  // BATCH SAVE RESPONSE
-  else if (action === "saveBatch") {
-
-    batchSubmitting = false;
-    document.getElementById("submitBatchBtn").disabled = false;
-
-    if (data.ok) {
-
-      const savedCount = Number(data.savedCount || 0);
-
-      saved += savedCount;
-
-      document.getElementById("count").innerText = saved;
-
-      document.getElementById("batchStatus").innerText =
-        "Successfully saved " + savedCount + " Cartons!";
-
-      document.getElementById("status").innerText =
-        "Batch saved successfully.";
-
-      pendingCartons = [];
-      displayPending();
-
-      document.getElementById("rackNumber").value = "";
-      document.getElementById("rackRow").value = "";
-      document.getElementById("storeName").value = "";
-      document.getElementById("floor").value = "";
-
-      loadScans();
-
-    } else {
-
-      document.getElementById("batchStatus").innerText =
-        "Save failed: " + (data.error || "Unknown error");
-    }
-  }
-
-  // LIST USERS RESPONSE
-  else if (action === "listUsers") {
-
-    if (data.ok) {
-
-      displayUsers(data.users || []);
-
-    } else {
-
-      document.getElementById("userRows").innerHTML =
-        "<tr><td colspan='3'>Unable to load employees</td></tr>";
-
-      document.getElementById("createStatus").innerText =
-        data.error || "Unable to load employees";
-    }
-
-    loadScans();
-  }
-
-  // CREATE USER RESPONSE
-  else if (action === "createUser") {
-
-    document.getElementById("createStatus").innerText =
-      data.message || data.error || "Done";
-
-    if (data.ok) {
-      document.getElementById("newID").value = "";
-      document.getElementById("newPassword").value = "";
-      loadUsers();
-    }
-  }
-
-  // UPDATE USER RESPONSE
-  else if (action === "updateUser") {
-
-    document.getElementById("updateStatus").innerText =
-      data.message || data.error || "Done";
-
-    if (data.ok) {
-      document.getElementById("updatePassword").value = "";
-      document.getElementById("updateActive").value = "";
-      loadUsers();
-    }
-  }
-
-  // SCAN RECORDS RESPONSE
-  else if (action === "getScans") {
-
-    if (data.ok) {
-      displayScans(data.records || []);
-    } else {
-      document.getElementById("scanStatus").innerText =
-        data.error || "Error loading records";
-    }
-  }
-
-});
-
-// CREATE EMPLOYEE
-function createEmployee() {
-
-  if (userRole !== "admin") return;
-
-  const id = document.getElementById("newID").value.trim();
-  const pass = document.getElementById("newPassword").value;
-  const role = document.getElementById("newRole").value;
-
-  if (!id || !pass) {
-    document.getElementById("createStatus").innerText =
-      "Enter Employee ID and Password.";
-    return;
-  }
-
-  document.getElementById("createStatus").innerText =
-    "Creating account and Scanner Sheet...";
-
-  sendRequest("createUser", {
-    newID: id,
-    newPassword: pass,
-    newRole: role
-  });
-}
-
-// LOAD USERS
-function loadUsers() {
-
-  if (userRole !== "admin") return;
-
-  document.getElementById("userRows").innerHTML =
-    "<tr><td colspan='3'>Loading...</td></tr>";
-
-  sendRequest("listUsers");
-}
-
-// DISPLAY USERS
-function displayUsers(users) {
-
-  const tbody = document.getElementById("userRows");
-  tbody.innerHTML = "";
-
-  if (!users.length) {
-    tbody.innerHTML =
-      "<tr><td colspan='3'>No employees found</td></tr>";
-    return;
-  }
-
-  users.forEach(user => {
-
-    const tr = document.createElement("tr");
-
-    [user.id, user.role, user.active].forEach(value => {
-      const td = document.createElement("td");
-      td.textContent = value || "";
-      tr.appendChild(td);
-    });
-
-    tr.addEventListener("click", () => {
-      document.getElementById("targetID").value = user.id;
-    });
-
-    tbody.appendChild(tr);
-  });
-}
-
-// UPDATE EMPLOYEE
-function updateEmployee() {
-
-  if (userRole !== "admin") return;
-
-  const id = document.getElementById("targetID").value.trim();
-  const pass = document.getElementById("updatePassword").value;
-  const active = document.getElementById("updateActive").value;
-
-  if (!id) {
-    document.getElementById("updateStatus").innerText =
-      "Enter or select an Employee ID.";
-    return;
-  }
-
-  if (!pass && !active) {
-    document.getElementById("updateStatus").innerText =
-      "Enter a new password or choose a status.";
-    return;
-  }
-
-  document.getElementById("updateStatus").innerText = "Updating...";
-
-  sendRequest("updateUser", {
-    targetID: id,
-    newPassword: pass,
-    active: active
-  });
-}
-
-// LOAD SCAN RECORDS
-function loadScans() {
-
-  if (!authToken) return;
-
-  document.getElementById("scanStatus").innerText =
-    "Loading records...";
-
-  sendRequest("getScans");
-}
-
-// DISPLAY SCAN RECORDS
-function displayScans(records) {
-
-  const tbody = document.getElementById("scanRows");
-  tbody.innerHTML = "";
-
-  allScanRecords = records || [];
-
-  document.getElementById("scanStatus").innerText =
-    "Total records: " + allScanRecords.length;
-
-  if (!allScanRecords.length) {
-    tbody.innerHTML =
-      "<tr><td colspan='11'>No scan records found</td></tr>";
-    return;
-  }
-
-  allScanRecords.forEach(record => {
-
-    const tr = document.createElement("tr");
-
-    for (let i = 0; i < 11; i++) {
-      const td = document.createElement("td");
-      td.textContent = record[i] || "";
-      tr.appendChild(td);
-    }
-
-    tbody.appendChild(tr);
-  });
-}
-
-// ADD CARTON TO PENDING LIST
-function addToPending(lines) {
-
-  if (pendingCartons.length >= 200) {
-
-    document.getElementById("status").innerText =
-      "Maximum 200 Cartons reached. Submit this Batch first.";
-
-    return;
-  }
-
-  const cartonNumber = String(lines[0]).trim();
-
-  // Duplicate Check: শুধু বর্তমান Pending Batch
-  const duplicate = pendingCartons.some(item =>
-    String(item.carton).trim().toLowerCase() ===
-    cartonNumber.toLowerCase()
-  );
-
-  if (duplicate) {
-
-    // Duplicate হলে একবার সতর্ক Beep
-    playScanSound("duplicate");
-
-    document.getElementById("status").innerText =
-      "DUPLICATE CARTON! Already in Pending List: " + cartonNumber;
-
-    return;
-  }
-
-  const carton = {
-
-    carton: lines[0],
-    department: lines[1],
-    entry: lines[2],
-    disposal: lines[3],
-    description: lines.slice(4).join(" "),
-
-    scanTime: new Date().toISOString()
-  };
-
-  pendingCartons.push(carton);
-
-  // নতুন Carton হলে একবার মিষ্টি Beep
-  playScanSound("success");
-
-  displayPending();
-
-  document.getElementById("status").innerText =
-    "Added to Pending: " + carton.carton;
-
-  document.getElementById("batchStatus").innerText = "";
-}
-
-// DISPLAY PENDING CARTONS
-function displayPending() {
-
-  const tbody = document.getElementById("pendingRows");
-
-  tbody.innerHTML = "";
-
-  document.getElementById("pendingCount").innerText =
-    pendingCartons.length;
-
-  if (!pendingCartons.length) {
-    tbody.innerHTML =
-      "<tr><td colspan='6'>No pending cartons</td></tr>";
-    return;
-  }
-
-  pendingCartons.forEach((item, index) => {
-
-    const tr = document.createElement("tr");
-
-    const values = [
-      item.carton,
-      item.department,
-      item.entry,
-      item.disposal,
-      item.description
-    ];
-
-    values.forEach(value => {
-      const td = document.createElement("td");
-      td.textContent = value || "";
-      tr.appendChild(td);
-    });
-
-    const actionTd = document.createElement("td");
-
-    const removeBtn = document.createElement("button");
-    removeBtn.textContent = "Remove";
-    removeBtn.className = "red smallBtn";
-
-    removeBtn.onclick = function() {
-      removePending(index);
-    };
-
-    actionTd.appendChild(removeBtn);
-    tr.appendChild(actionTd);
-
-    tbody.appendChild(tr);
-  });
-}
-
-// REMOVE ONE PENDING CARTON
-function removePending(index) {
-
-  if (batchSubmitting) return;
-
-  pendingCartons.splice(index, 1);
-  displayPending();
-}
-
-// CLEAR PENDING
-function clearPending() {
-
-  if (batchSubmitting) return;
-  if (!pendingCartons.length) return;
-
-  if (!confirm("Are you sure you want to clear all pending cartons?")) {
-    return;
-  }
-
-  pendingCartons = [];
-  displayPending();
-
-  document.getElementById("batchStatus").innerText =
-    "Pending list cleared.";
-
-  lastCode = "";
-}
-
-// SUBMIT ALL CARTONS
-function submitBatch() {
-
-  if (batchSubmitting) return;
-
-  if (requestType) {
-    alert("Please wait for the previous request to finish.");
-    return;
-  }
-
-  if (pendingCartons.length === 0) {
-    document.getElementById("batchStatus").innerText =
-      "Please scan Cartons first.";
-    return;
-  }
-
-  if (pendingCartons.length > 200) {
-    document.getElementById("batchStatus").innerText =
-      "Maximum 200 Cartons allowed.";
-    return;
-  }
-
-  const rackNumber =
-    document.getElementById("rackNumber").value.trim();
-
-  const row =
-    document.getElementById("rackRow").value;
-
-  const storeName =
-    document.getElementById("storeName").value.trim();
-
-  const floor =
-    document.getElementById("floor").value.trim();
-
-  if (!rackNumber || !row || !storeName || !floor) {
-    document.getElementById("batchStatus").innerText =
-      "Please fill Rack Number, Row, Store Name and Floor.";
-    return;
-  }
-
-  if (!confirm(
-    "Submit " + pendingCartons.length +
-    " Cartons with this Location Information?"
-  )) {
-    return;
-  }
-
-  const batchData = {
-
-    cartons: pendingCartons,
-
-    location: {
-      rackNumber: rackNumber,
-      row: row,
-      storeName: storeName,
-      floor: floor
-    }
-  };
-
-  batchSubmitting = true;
-
-  document.getElementById("submitBatchBtn").disabled = true;
-
-  document.getElementById("batchStatus").innerText =
-    "Submitting " + pendingCartons.length + " Cartons... Please wait.";
-
-  sendRequest("saveBatch", {
-    payload: JSON.stringify(batchData)
-  });
-
-  if (!requestType) {
-    batchSubmitting = false;
-    document.getElementById("submitBatchBtn").disabled = false;
-  }
-}
-
-// COPY ALL RECORDS
-async function copyAllScans() {
-
-  if (!allScanRecords.length) {
-    alert("No scan records available!");
-    return;
-  }
-
-  const headers = [
-    "Carton Number",
-    "Department",
-    "Entry Date",
-    "Disposal Date",
-    "Description",
-    "Rack Number",
-    "Row",
-    "Store Name",
-    "Floor",
-    "Scanned By",
-    "Scan Time"
-  ];
-
-  const rows = [
-    headers,
-    ...allScanRecords
-  ];
-
-  const text = rows.map(row =>
-    row.map(value =>
-      String(value ?? "")
-        .replace(/\t/g, " ")
-        .replace(/\r?\n/g, " ")
-    ).join("\t")
-  ).join("\n");
-
-  try {
-    await navigator.clipboard.writeText(text);
-    alert("All records copied successfully! Paste in Google Sheets or Excel.");
-  } catch (error) {
-    alert("Copy failed. Please use the HTTPS website in Chrome.");
-  }
-}
-
-// DOWNLOAD EXCEL
-function downloadExcel() {
-
-  if (!allScanRecords.length) {
-    alert("No scan records available!");
-    return;
-  }
-
-  if (typeof XLSX === "undefined") {
-    alert("Excel library not loaded. Check your internet connection.");
-    return;
-  }
-
-  const headers = [
-    "Carton Number",
-    "Department",
-    "Entry Date",
-    "Disposal Date",
-    "Description",
-    "Rack Number",
-    "Row",
-    "Store Name",
-    "Floor",
-    "Scanned By",
-    "Scan Time"
-  ];
-
-  const worksheet = XLSX.utils.aoa_to_sheet([
-    headers,
-    ...allScanRecords
-  ]);
-
-  worksheet["!cols"] = [
-    {wch: 18},
-    {wch: 18},
-    {wch: 18},
-    {wch: 18},
-    {wch: 30},
-    {wch: 16},
-    {wch: 14},
-    {wch: 18},
-    {wch: 18},
-    {wch: 18},
-    {wch: 22}
-  ];
-
-  const workbook = XLSX.utils.book_new();
-
-  XLSX.utils.book_append_sheet(
-    workbook,
-    worksheet,
-    "Scanner Records"
-  );
-
-  XLSX.writeFile(
-    workbook,
-    "Carton_Scanner_Records.xlsx"
-  );
-}
-
-// START CAMERA
-async function startCamera() {
-
-  if (!authToken) return;
-
-  try {
-
-    await unlockAudio();
-
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia) {
-      throw new Error("Open the HTTPS website in Chrome.");
-    }
-
-    stream = await navigator.mediaDevices.getUserMedia({
-
-      video: {
-        facingMode: {ideal: "environment"}
-      },
-
-      audio: false
-    });
-
-    video.srcObject = stream;
-
-    await video.play();
-
-    cameraRunning = true;
-
-    document.getElementById("startBtn").style.display = "none";
-
-    document.getElementById("status").innerText =
-      "Camera ready. Scan QR.";
-
-    scanQR();
-
-  } catch (error) {
-
-    document.getElementById("status").innerText =
-      "Camera Error: " + error.name + " - " + error.message;
-  }
-}
-
-// SCAN QR
-function scanQR() {
-
-  if (!cameraRunning) return;
-
-  if (
-    video.readyState === video.HAVE_ENOUGH_DATA &&
-    !batchSubmitting
-  ) {
-
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-
-    if (canvas.width && canvas.height) {
-
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      const imageData = ctx.getImageData(
-        0, 0, canvas.width, canvas.height
-      );
-
-      const code = jsQR(
-        imageData.data,
-        imageData.width,
-        imageData.height,
-        {inversionAttempts: "attemptBoth"}
-      );
-
-      if (code) {
-
-        if (code.data !== lastCode) {
-
-          lastCode = code.data;
-
-          const raw = code.data.trim();
-
-          const lines = raw.includes("|")
-            ? raw.split("|").map(x => x.trim())
-            : raw.split(/\r?\n/).map(x => x.trim());
-
-          if (
-            lines.length >= 5 &&
-            lines.slice(0, 5).every(Boolean)
-          ) {
-
-            addToPending(lines);
-
-          } else {
-
-            document.getElementById("status").innerText =
-              "Invalid QR data. Check QR format.";
-          }
-        }
-
-      } else {
-
-        // QR Camera থেকে সরালে পরের Scan-এর অনুমতি
-        lastCode = "";
+        passInput.type = 'password';
+        eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
       }
     }
-  }
 
-  if (cameraRunning) {
-    requestAnimationFrame(scanQR);
-  }
-}
+    function handleLogin() {
+      const id = document.getElementById('login-id').value.trim().toLowerCase();
+      document.getElementById('login-screen').classList.add('hidden');
 
-// LOGOUT
-function logoutUser() {
-
-  if (pendingCartons.length > 0) {
-
-    if (!confirm(
-      "You have " + pendingCartons.length +
-      " unsaved pending Cartons. Logout anyway?"
-    )) {
-      return;
+      if (id === 'admin') {
+        document.getElementById('admin-screen').classList.remove('hidden');
+      } else {
+        document.getElementById('scanner-screen').classList.remove('hidden');
+      }
     }
-  }
 
-  cameraRunning = false;
-
-  if (stream) {
-    stream.getTracks().forEach(track => track.stop());
-  }
-
-  stream = null;
-
-  authToken = "";
-  employeeName = "";
-  userRole = "";
-
-  lastCode = "";
-  requestType = "";
-  batchSubmitting = false;
-
-  if (requestTimer) clearTimeout(requestTimer);
-
-  video.srcObject = null;
-
-  document.getElementById("scanner").style.display = "none";
-  document.getElementById("adminPanel").style.display = "none";
-  document.getElementById("recordsPanel").style.display = "none";
-
-  document.getElementById("login").style.display = "block";
-
-  document.getElementById("employeeId").value = "";
-  document.getElementById("password").value = "";
-
-  document.getElementById("loginStatus").innerText = "Logged out";
-
-  document.getElementById("loginBtn").disabled = false;
-  document.getElementById("startBtn").style.display = "block";
-
-  document.getElementById("count").innerText = "0";
-  document.getElementById("pendingCount").innerText = "0";
-
-  document.getElementById("userRows").innerHTML = "";
-  document.getElementById("scanRows").innerHTML = "";
-  document.getElementById("pendingRows").innerHTML =
-    "<tr><td colspan='6'>No pending cartons</td></tr>";
-
-  document.getElementById("scanStatus").innerText = "";
-  document.getElementById("batchStatus").innerText = "";
-
-  document.getElementById("rackNumber").value = "";
-  document.getElementById("rackRow").value = "";
-  document.getElementById("storeName").value = "";
-  document.getElementById("floor").value = "";
-
-  allScanRecords = [];
-  pendingCartons = [];
-  saved = 0;
-}
-
-</script>
-
+    function logout() {
+      document.getElementById('scanner-screen').classList.add('hidden');
+      document.getElementById('admin-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+  </script>
 </body>
 </html>
+
