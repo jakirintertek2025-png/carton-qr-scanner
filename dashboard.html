@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Intertek - Carton QR Scanner Dashboard</title>
   <link rel="stylesheet" href="style.css" />
-  <!-- QR Scanner & Excel Libraries -->
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- আপনার রিপোজিটরিতে থাকা লোকাল লাইব্রেরি ফাইল -->
+  <script src="jsQR.js"></script>
+  <script src="xlsx.full.min.js"></script>
 </head>
 <body>
   <nav class="navbar">
@@ -167,10 +167,10 @@
 
   <footer>Design &amp; Developed by: <span style="color:#ffc700;">Md. Jakir Hossain</span></footer>
 
-  <!-- Hidden API Connection Form (From Old Code) -->
+  <!-- Hidden API Connection Form -->
   <iframe name="apiFrame" id="apiFrame" hidden></iframe>
   <form id="apiForm" method="POST" target="apiFrame"
-    action="https://script.google.com/macros/s/AKfycbzrEfMfTcn02IZPl1fsdAkXZX1y3mUSE2680xb3XkpGYearVD38H-lxNW4Fx64Zhdzw/exec">
+    action="https://google.com">
     <input type="hidden" name="action" id="action">
     <input type="hidden" name="employeeId" id="formID">
     <input type="hidden" name="password" id="formPassword">
