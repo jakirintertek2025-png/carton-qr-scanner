@@ -5,192 +5,192 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Intertek - Carton QR Scanner</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
 
-    html, body {
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
-    }
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
 
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 20px 8%;
-      background-image: url('bg-desktop.jpg'), url('bg-desktop.png');
-      background-repeat: no-repeat;
-      background-position: center center;
-      background-size: 100% 100%;
-    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 15px 7%;
+      background-image: url('bg-desktop.jpg'), url('bg-desktop.png');
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: 100% 100% !important;
+    }
 
-    .glass-login-card {
-      width: 100%;
-      max-width: 400px;
-      background: rgba(255, 255, 255, 0.38);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-radius: 24px;
-      padding: 55px 26px 24px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.85);
-      border: 1.5px solid rgba(255, 255, 255, 0.75);
-      position: relative;
-      margin-top: 25px;
-      text-align: center;
-    }
+    .glass-login-card {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(255, 255, 255, 0.38);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 22px;
+      padding: 50px 24px 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      position: relative;
+      margin-top: 28px;
+      text-align: center;
+    }
 
-    .qr-badge {
-      width: 82px;
-      height: 82px;
-      background: rgba(255, 255, 255, 0.95);
-      border: 4px solid #111;
-      outline: 3px solid #ffc700;
-      border-radius: 50%;
-      position: absolute;
-      top: -41px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-    }
+    .qr-badge {
+      width: 78px;
+      height: 78px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 4px solid #111;
+      outline: 3px solid #ffc700;
+      border-radius: 50%;
+      position: absolute;
+      top: -39px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
 
-    .glass-login-card h2 {
-      font-size: 23px;
-      font-weight: 800;
-      color: #0b1c2c;
-      margin-bottom: 8px;
-    }
+    .glass-login-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0b1c2c;
+      margin-bottom: 8px;
+    }
 
-    .yellow-divider {
-      height: 4px;
-      width: 100%;
-      background: #ffc700;
-      border-radius: 2px;
-      margin-bottom: 18px;
-    }
+    .yellow-divider {
+      height: 4px;
+      width: 100%;
+      background: #ffc700;
+      border-radius: 2px;
+      margin-bottom: 16px;
+    }
 
-    .input-group {
-      position: relative;
-      margin-bottom: 12px;
-    }
+    .input-group {
+      position: relative;
+      margin-bottom: 11px;
+    }
 
-    .input-group .left-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 18px;
-      height: 18px;
-      fill: #1e293b;
-    }
+    .input-group .left-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      fill: #1e293b;
+    }
 
-    .input-group input {
-      width: 100%;
-      padding: 12px 40px 12px 42px;
-      border-radius: 11px;
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
-      background: rgba(255, 255, 255, 0.72);
-      font-size: 15px;
-      font-weight: 600;
-      color: #0f172a;
-      outline: none;
-    }
+    .input-group input {
+      width: 100%;
+      padding: 11px 40px 11px 42px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.75);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #0f172a;
+      outline: none;
+    }
 
-    .toggle-password {
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      cursor: pointer;
-      width: 20px;
-      height: 20px;
-      fill: #1e293b;
-    }
+    .toggle-password {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      width: 19px;
+      height: 19px;
+      fill: #1e293b;
+    }
 
-    .login-btn {
-      width: 100%;
-      padding: 12px;
-      background: #ffc700;
-      border: none;
-      border-radius: 11px;
-      font-size: 17px;
-      font-weight: 800;
-      color: #111;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 6px 15px rgba(255, 199, 0, 0.45);
-      margin-top: 4px;
-    }
+    .login-btn {
+      width: 100%;
+      padding: 11px;
+      background: #ffc700;
+      border: none;
+      border-radius: 11px;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #111;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 15px rgba(255, 199, 0, 0.45);
+      margin-top: 4px;
+    }
 
-    .helper-pill {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 4px 14px;
-      background: rgba(255, 255, 255, 0.82);
-      border-radius: 20px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #1e293b;
-    }
+    .helper-pill {
+      display: inline-block;
+      margin-top: 11px;
+      padding: 4px 14px;
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #1e293b;
+    }
 
-    /* মোবাইল স্ক্রিন (কোনো অংশ না কেটে নিখুঁতভাবে ফিট হবে) */
-    @media screen and (max-width: 900px) {
-      body {
-        background-image: url('bg-mobile.jpg'), url('bg-mobile.png');
-        background-size: 100% 100% !important;
-        justify-content: center;
-        align-items: center;
-        padding: 12px;
-      }
-      .glass-login-card {
-        width: 88%;
-        max-width: 340px;
-        padding: 44px 18px 16px;
-        margin-top: -32px; /* নিচের কার্টন বক্সটি পুরোপুরি পরিষ্কার রাখার জন্য */
-      }
-      .qr-badge {
-        width: 68px;
-        height: 68px;
-        top: -34px;
-      }
-      .qr-badge svg {
-        width: 36px;
-        height: 36px;
-      }
-      .glass-login-card h2 {
-        font-size: 20px;
-        margin-bottom: 6px;
-      }
-      .yellow-divider {
-        margin-bottom: 12px;
-      }
-      .input-group {
-        margin-bottom: 10px;
-      }
-      .input-group input {
-        padding: 10px 36px 10px 38px;
-        font-size: 14px;
-      }
-      .login-btn {
-        padding: 10px;
-        font-size: 16px;
-      }
-      .helper-pill {
-        margin-top: 10px;
-        font-size: 11px;
-      }
-    }
-  </style>
+    /* মোবাইল স্ক্রিন */
+    @media screen and (max-width: 900px) {
+      body {
+        background-image: url('bg-mobile.jpg'), url('bg-mobile.png');
+        justify-content: center;
+        align-items: center;
+        padding: 12px;
+      }
+      .glass-login-card {
+        width: 88%;
+        max-width: 340px;
+        padding: 44px 18px 16px;
+        margin-top: -32px;
+      }
+      .qr-badge {
+        width: 68px;
+        height: 68px;
+        top: -34px;
+      }
+      .qr-badge svg {
+        width: 36px;
+        height: 36px;
+      }
+      .glass-login-card h2 {
+        font-size: 20px;
+        margin-bottom: 6px;
+      }
+      .yellow-divider {
+        margin-bottom: 12px;
+      }
+      .input-group {
+        margin-bottom: 10px;
+      }
+      .input-group input {
+        padding: 10px 36px 10px 38px;
+        font-size: 14px;
+      }
+      .login-btn {
+        padding: 10px;
+        font-size: 16px;
+      }
+      .helper-pill {
+        margin-top: 10px;
+        font-size: 11px;
+      }
+    }
+  </style>
+
 </head>
 <body>
   <div class="glass-login-card">
