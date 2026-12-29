@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Intertek - Carton QR Scanner Dashboard</title>
   <link rel="stylesheet" href="style.css" />
+  <!-- QR Scanner & Excel Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <nav class="navbar">
@@ -18,26 +21,33 @@
     </div>
     <div class="nav-actions">
       <div class="admin-badge" id="userBadge"><span class="dot-yellow"></span> Staff</div>
-      <button class="logout-btn" onclick="localStorage.removeItem('loggedUser'); window.location.href='index.html'">Logout</button>
+      <button class="logout-btn" onclick="logoutUser()">Logout</button>
     </div>
   </nav>
 
   <div class="container">
     <div class="top-grid">
+      <!-- QR Code Scanner Card -->
       <div class="card">
-        <div class="card-header"><div class="card-title">QR Code Scanner</div></div>
-        <div class="scanner-box" id="reader">
+        <div class="card-header">
+          <div class="card-title">QR Code Scanner</div>
+          <span id="scannerStatus" style="font-size: 13px; color: #555; font-weight: 600;">Ready</span>
+        </div>
+        <div class="scanner-box" id="reader" style="position: relative; overflow: hidden;">
+          <video id="video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; display: none;"></video>
+          <canvas id="canvas" hidden></canvas>
           <div class="scanner-frame"><div class="scan-line"></div></div>
         </div>
-        <button class="btn-yellow" id="startScanBtn">Start QR Scan</button>
+        <button class="btn-yellow" id="startScanBtn" onclick="startCamera()">Start QR Scan</button>
       </div>
 
+      <!-- Pending Cartons Card -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">Pending Cartons</div>
           <div class="badge-group">
-            <span class="pill-dark" id="pendingCount">Pending: 1 / 200</span>
-            <button class="btn-outline" id="clearPendingBtn">Clear Pending Cartons</button>
+            <span class="pill-dark" id="pendingCount">Pending: 0 / 200</span>
+            <button class="btn-outline" id="clearPendingBtn" onclick="clearPending()">Clear Pending Cartons</button>
           </div>
         </div>
         <div class="table-responsive">
@@ -53,14 +63,7 @@
               </tr>
             </thead>
             <tbody id="pendingTableBody">
-              <tr>
-                <td>49020</td>
-                <td>GP-Textile</td>
-                <td>22-12-2026</td>
-                <td>22-06-2027</td>
-                <td>Document</td>
-                <td><button class="btn-remove" onclick="this.closest('tr').remove(); updatePendingCount();">Remove</button></td>
-              </tr>
+              <tr><td colspan="6" style="text-align:center;">No pending cartons</td></tr>
             </tbody>
           </table>
         </div>
@@ -68,65 +71,82 @@
           <h4>Batch Location Information</h4>
           <div class="location-inputs">
             <input type="text" id="rackInput" placeholder="Rack Number (e.g. R-04)" />
-            <input type="text" id="rowInput" placeholder="Shelf/Row (e.g. Row 2)" />
+            <select id="rowInput">
+              <option value="">Select Row</option>
+              <option value="Bottom">Bottom</option>
+              <option value="Middle">Middle</option>
+              <option value="Top">Top</option>
+              <option value="All">All</option>
+            </select>
             <input type="text" id="storeInput" placeholder="Store Name (e.g. Main Warehouse)" />
             <input type="text" id="floorInput" placeholder="Floor (e.g. Ground Floor)" />
           </div>
         </div>
         <div class="submit-row">
-          <button class="btn-submit-carton" id="submitCartonsBtn">Submit All Cartons</button>
-          <span class="saved-badge" id="savedCountBadge">Successfully Saved Cartons: 1</span>
+          <button class="btn-submit-carton" id="submitCartonsBtn" onclick="submitBatch()">Submit All Cartons</button>
+          <span class="saved-badge" id="savedCountBadge">Successfully Saved Cartons: 0</span>
         </div>
+        <p id="batchStatus" style="margin-top: 8px; font-size: 13px; font-weight: 600; color: #087b42;"></p>
       </div>
     </div>
 
+    <!-- Admin Dashboard & Records Card -->
     <div class="card">
       <div class="card-header"><div class="card-title">Admin Dashboard &amp; Records</div></div>
       <div class="admin-grid">
-        <div class="sub-card">
+        <!-- Create Employee (Only visible to Admin) -->
+        <div class="sub-card admin-only" style="display: none;">
           <h4>Create Employee Account</h4>
           <div class="three-col-input">
-            <input type="text" placeholder="Staff ID" />
-            <input type="password" placeholder="Password" />
-            <select>
-              <option value="">Role (Staff/Admin)</option>
-              <option value="staff">Staff</option>
+            <input type="text" id="newID" placeholder="Staff ID" />
+            <input type="password" id="newPassword" placeholder="Password" />
+            <select id="newRole">
+              <option value="employee">Staff</option>
               <option value="admin">Admin</option>
             </select>
           </div>
-          <button class="btn-navy">Create Account</button>
+          <button class="btn-navy" onclick="createEmployee()">Create Account</button>
+          <p id="createStatus" style="font-size: 12px; margin-top: 6px;"></p>
         </div>
 
-        <div class="sub-card">
+        <!-- Update Employee Status (Only visible to Admin) -->
+        <div class="sub-card admin-only" style="display: none;">
           <h4>Update Employee Status</h4>
           <div class="two-col-input">
-            <input type="text" placeholder="Staff ID" />
-            <select>
+            <input type="text" id="targetID" placeholder="Staff ID" />
+            <select id="updateActive">
               <option value="">Status (Active/Inactive)</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="yes">Active</option>
+              <option value="no">Inactive</option>
             </select>
           </div>
-          <button class="btn-navy">Update Status</button>
+          <input type="password" id="updatePassword" placeholder="New Password (optional)" style="margin-top: 8px; width: 100%;" />
+          <button class="btn-navy" style="margin-top: 8px;" onclick="updateEmployee()">Update Status</button>
+          <p id="updateStatus" style="font-size: 12px; margin-top: 6px;"></p>
         </div>
 
+        <!-- All Scanner Records -->
         <div class="sub-card records-full-width">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <h4 style="margin:0;">All Scanner Records</h4>
+            <div>
+              <h4 style="margin:0;">All Scanner Records</h4>
+              <span id="scanStatus" style="font-size: 12px; color: #666;">Loading...</span>
+            </div>
             <div class="badge-group">
-              <button class="btn-outline" onclick="location.reload()">Refresh</button>
-              <button class="btn-outline" id="copyDataBtn">Copy Data</button>
-              <button class="btn-outline" id="downloadExcelBtn">Download Excel</button>
+              <button class="btn-outline" onclick="loadScans()">Refresh</button>
+              <button class="btn-outline" id="copyDataBtn" onclick="copyAllScans()">Copy Data</button>
+              <button class="btn-outline" id="downloadExcelBtn" onclick="downloadExcel()">Download Excel</button>
             </div>
           </div>
           <div class="table-responsive" style="margin-bottom:0;">
-            <table id="recordsTable" style="min-width: 780px;">
+            <table id="recordsTable" style="min-width: 850px;">
               <thead>
                 <tr>
                   <th>Carton ID</th>
                   <th>Department</th>
                   <th>Entry Date</th>
                   <th>Disposal Date</th>
+                  <th>Description</th>
                   <th>Rack</th>
                   <th>Row</th>
                   <th>Store</th>
@@ -136,18 +156,7 @@
                 </tr>
               </thead>
               <tbody id="recordsTableBody">
-                <tr>
-                  <td>49020</td>
-                  <td>GP-Textile</td>
-                  <td>22-12-2026</td>
-                  <td>22-06-2027</td>
-                  <td>R-04</td>
-                  <td>12</td>
-                  <td>Main Store</td>
-                  <td>Ground</td>
-                  <td>Admin</td>
-                  <td>2026-12-28 04:30 PM</td>
-                </tr>
+                <tr><td colspan="11" style="text-align:center;">No records</td></tr>
               </tbody>
             </table>
           </div>
@@ -158,7 +167,22 @@
 
   <footer>Design &amp; Developed by: <span style="color:#ffc700;">Md. Jakir Hossain</span></footer>
 
-  <script src="https://unpkg.com"></script>
+  <!-- Hidden API Connection Form (From Old Code) -->
+  <iframe name="apiFrame" id="apiFrame" hidden></iframe>
+  <form id="apiForm" method="POST" target="apiFrame"
+    action="https://script.google.com/macros/s/AKfycbzrEfMfTcn02IZPl1fsdAkXZX1y3mUSE2680xb3XkpGYearVD38H-lxNW4Fx64Zhdzw/exec">
+    <input type="hidden" name="action" id="action">
+    <input type="hidden" name="employeeId" id="formID">
+    <input type="hidden" name="password" id="formPassword">
+    <input type="hidden" name="token" id="token">
+    <input type="hidden" name="payload" id="payload">
+    <input type="hidden" name="newID" id="formNewID">
+    <input type="hidden" name="newPassword" id="formNewPassword">
+    <input type="hidden" name="newRole" id="formNewRole">
+    <input type="hidden" name="targetID" id="formTargetID">
+    <input type="hidden" name="active" id="formActive">
+  </form>
+
   <script src="app.js"></script>
 </body>
 </html>
