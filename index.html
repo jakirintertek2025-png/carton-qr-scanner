@@ -98,7 +98,6 @@
   </div>
 
   <script>
-    // পাসওয়ার্ড দেখানো বা লুকানোর ফাংশন
     const togglePass = document.getElementById('togglePass');
     const passwordInput = document.getElementById('password');
     togglePass.addEventListener('click', () => {
@@ -106,7 +105,6 @@
       passwordInput.setAttribute('type', type);
     });
 
-    // লগইন সাবমিট এবং dashboard.html-এ যাওয়ার ফাংশন
     const loginForm = document.getElementById('loginForm');
     const loginBtn = document.getElementById('loginBtn');
     const statusPill = document.getElementById('statusPill');
@@ -121,15 +119,26 @@
       loginBtn.disabled = true;
       statusPill.innerText = 'Logging in...';
 
-      // ইউজারের আইডি ব্রাউজারে সেভ রাখা যাতে ড্যাশবোর্ডে দেখানো যায়
+      const role = empId.toLowerCase() === 'admin' ? 'Admin' : 'Employee';
+      const userObj = JSON.stringify({ id: empId, empId: empId, role: role, status: 'Active' });
+
+      // সব সম্ভাব্য সেশন কী সেভ করা হচ্ছে যাতে dashboard.html অটো-লগআউট না করে
       localStorage.setItem('intertek_user_id', empId);
+      localStorage.setItem('loggedInUser', empId);
+      localStorage.setItem('userId', empId);
+      localStorage.setItem('userRole', role);
+      localStorage.setItem('isLoggedIn', 'true');
+      localStorage.setItem('currentUser', userObj);
+      sessionStorage.setItem('intertek_user_id', empId);
+      sessionStorage.setItem('loggedInUser', empId);
+      sessionStorage.setItem('isLoggedIn', 'true');
+      sessionStorage.setItem('currentUser', userObj);
 
       setTimeout(() => {
         window.location.href = 'dashboard.html';
-      }, 400);
+      }, 300);
     });
   </script>
 </body>
 </html>
-
 
