@@ -5,349 +5,126 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Intertek - Carton QR Scanner</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    html, body { height: 100%; width: 100%; overflow: hidden; }
+
+    /* ল্যাপটপের জন্য */
     body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow-x: hidden;
-      background: linear-gradient(rgba(255,255,255,0.25), rgba(255,255,255,0.25)),
-                  url('bg-desktop.jpg') no-repeat center center/cover;
-      background-color: #cbd5e1;
-    }
-    .top-wave {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 95px;
-      z-index: 1;
-      pointer-events: none;
-    }
-    header {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 18px 22px 5px;
-    }
-    .brand-left h1 {
-      font-size: 28px;
-      font-weight: 800;
-      color: #111;
-      letter-spacing: -1px;
-      line-height: 1;
-    }
-    .brand-left p {
-      font-size: 10px;
-      font-weight: 700;
-      color: #222;
-      margin-top: 2px;
-    }
-    .brand-right-circle {
-      width: 44px;
-      height: 44px;
-      background: #fff;
-      border-radius: 50%;
       display: flex;
       align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      justify-content: flex-start;
+      padding: 20px 8%;
+      background-image: url('bg-desktop.jpg'), url('bg-desktop.png');
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: 100% 100%;
     }
-    main {
-      position: relative;
-      z-index: 2;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 16px;
-      gap: 18px;
-      max-width: 1200px;
-      width: 100%;
-      margin: 0 auto;
-    }
+
     .glass-login-card {
       width: 100%;
-      max-width: 350px;
-      background: rgba(255, 255, 255, 0.55);
+      max-width: 380px;
+      background: rgba(255, 255, 255, 0.35);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-radius: 20px;
-      padding: 44px 20px 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 22px;
+      padding: 48px 24px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
       position: relative;
-      margin-top: 30px;
       text-align: center;
     }
+
     .qr-badge {
-      width: 68px;
-      height: 68px;
+      width: 76px; height: 76px;
       background: #fff;
       border: 3.5px solid #111;
       outline: 3px solid #ffc700;
       border-radius: 50%;
       position: absolute;
-      top: -34px;
-      left: 50%;
+      top: -38px; left: 50%;
       transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
     }
-    .glass-login-card h2 {
-      font-size: 20px;
-      font-weight: 800;
-      color: #0b1c2c;
-      margin-bottom: 6px;
-    }
-    .yellow-divider {
-      height: 3.5px;
-      width: 100%;
-      background: #ffc700;
-      border-radius: 2px;
-      margin-bottom: 14px;
-    }
-    .input-group {
-      position: relative;
-      margin-bottom: 10px;
-    }
-    .input-group .left-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 17px;
-      height: 17px;
-      fill: #1e293b;
-    }
+
+    .glass-login-card h2 { font-size: 22px; font-weight: 800; color: #0b1c2c; margin-bottom: 8px; }
+    .yellow-divider { height: 4px; width: 100%; background: #ffc700; border-radius: 2px; margin-bottom: 16px; }
+    .input-group { position: relative; margin-bottom: 11px; }
+    .input-group .left-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; fill: #1e293b; }
     .input-group input {
-      width: 100%;
-      padding: 10px 36px 10px 38px;
-      border-radius: 10px;
-      border: 1.5px solid rgba(255,255,255,0.85);
-      background: rgba(255,255,255,0.85);
-      font-size: 14px;
-      font-weight: 600;
-      color: #0f172a;
-      outline: none;
+      width: 100%; padding: 11px 38px 11px 40px; border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 14.5px; font-weight: 600; color: #0f172a; outline: none;
     }
-    .toggle-password {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      cursor: pointer;
-      width: 18px;
-      height: 18px;
-      fill: #1e293b;
-    }
+    .toggle-password { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); cursor: pointer; width: 19px; height: 19px; fill: #1e293b; }
     .login-btn {
-      width: 100%;
-      padding: 10px;
-      background: #ffc700;
-      border: none;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 800;
-      color: #111;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 4px;
+      width: 100%; padding: 11px; background: #ffc700; border: none; border-radius: 11px;
+      font-size: 17px; font-weight: 800; color: #111; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 4px;
     }
     .helper-pill {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 4px 14px;
-      background: rgba(255,255,255,0.9);
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #1e293b;
+      display: inline-block; margin-top: 11px; padding: 4px 14px;
+      background: rgba(255, 255, 255, 0.85); border-radius: 20px;
+      font-size: 11.5px; font-weight: 600; color: #1e293b;
     }
-    .carton-box {
-      background: #deb887;
-      border: 2px solid #b58d5b;
-      border-radius: 8px;
-      padding: 10px;
-      width: 100%;
-      max-width: 290px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-    }
-    .label-sticker {
-      background: #fff;
-      padding: 8px;
-      border-radius: 4px;
-      border: 1px solid #cbd5e1;
-    }
-    .sticker-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1.5px solid #111;
-      padding-bottom: 4px;
-      margin-bottom: 5px;
-    }
-    .sticker-brand strong {
-      font-size: 15px;
-      color: #111;
-      display: block;
-      line-height: 1;
-    }
-    .sticker-brand span {
-      font-size: 7.5px;
-      font-weight: 700;
-      color: #222;
-    }
-    .sticker-body {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-    .sticker-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 9.5px;
-    }
-    .sticker-table td {
-      border: 1px solid #333;
-      padding: 2px 4px;
-      font-weight: 700;
-    }
-    .sticker-table td:first-child {
-      background: #ffc700;
-      width: 48%;
-    }
-    footer {
-      position: relative;
-      z-index: 2;
-      background: #0b1c2c;
-      color: #fff;
-      text-align: center;
-      padding: 9px 15px;
-      font-size: 11px;
-      font-style: italic;
-      border-top: 3px solid #ffc700;
-    }
-    @media (min-width: 850px) {
-      header { padding: 22px 50px; }
-      main { flex-direction: row; justify-content: space-between; align-items: center; padding: 20px 60px; }
-      .glass-login-card { max-width: 390px; padding: 52px 26px 24px; }
-      .carton-box { align-self: flex-end; max-width: 320px; }
-      footer { text-align: right; padding: 11px 25px; }
+
+    /* মোবাইলের জন্য: লম্বা ছবি একটুও না কেটে পুরো ফিট হবে */
+    @media screen and (max-width: 900px) {
+      body {
+        background-image: url('bg-mobile.jpg'), url('bg-mobile.png');
+        background-size: 100% 100%;
+        justify-content: center;
+        align-items: center;
+        padding: 12px;
+      }
+      .glass-login-card {
+        width: 86%;
+        max-width: 330px;
+        padding: 40px 18px 15px;
+        margin-top: -35px;
+      }
+      .qr-badge { width: 64px; height: 64px; top: -32px; }
+      .qr-badge svg { width: 34px; height: 34px; }
+      .glass-login-card h2 { font-size: 19px; }
+      .input-group input { padding: 9px 34px 9px 36px; font-size: 13.5px; }
+      .login-btn { padding: 9px; font-size: 15.5px; }
     }
   </style>
 </head>
 <body>
-  <svg class="top-wave" viewBox="0 0 1440 150" preserveAspectRatio="none">
-    <path d="M0,0 L1440,0 L1440,35 Q950,0 450,75 T0,35 Z" fill="#0b1c2c"></path>
-    <path d="M0,35 Q450,80 950,10 T1440,45 L1440,32 Q950,0 450,68 T0,22 Z" fill="#ffc700"></path>
-  </svg>
-
-  <header>
-    <div class="brand-left">
-      <h1><span style="position:relative;display:inline-block;">ı<span style="position:absolute;top:2px;left:50%;transform:translateX(-50%);width:5px;height:5px;background:#ffc700;border-radius:50%;"></span></span>ntertek</h1>
-      <p>Total Quality. Assured.</p>
-    </div>
-    <div class="brand-right-circle">
-      <svg width="36" height="36" viewBox="0 0 48 48" fill="none">
-        <path d="M38.8 33.2C35.6 38.5 29.8 42 23.2 42C13.2 42 5 33.8 5 23.8C5 13.8 13.2 5.6 23.2 5.6C33.2 5.6 41.4 13.8 41.4 23.8C41.4 25.5 41.2 27.1 40.7 28.6" stroke="#111" stroke-width="3.4" stroke-linecap="round"/>
-        <circle cx="39.8" cy="31.2" r="2.5" fill="#ffc700"/>
-        <circle cx="16.5" cy="15.2" r="2.6" fill="#ffc700"/>
-        <rect x="14.6" y="19.5" width="3.8" height="12.5" rx="1" fill="#111"/>
-        <path d="M21.2 32V19.5H24.8V21.5C25.6 20.1 27 19.2 28.8 19.2C31.6 19.2 33.3 21.1 33.3 24.2V32H29.5V25C29.5 23.3 28.7 22.4 27.3 22.4C25.9 22.4 25 23.4 25 25.1V32H21.2Z" fill="#111"/>
-      </svg>
-    </div>
-  </header>
-
-  <main>
-    <div class="glass-login-card">
-      <div class="qr-badge">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="#111"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v3h-2v-3zm2 3h3v2h-3v-2zm3 2h3v3h-3v-3zm-5 1h2v2h-2v-2z"/></svg>
-      </div>
-      <h2>Carton QR Scanner</h2>
-      <div class="yellow-divider"></div>
-      <form id="loginForm">
-        <div class="input-group">
-          <svg class="left-icon" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-          <input type="text" id="empId" placeholder="Employee ID" required />
-        </div>
-        <div class="input-group">
-          <svg class="left-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.8-2.2-5-5-5S7 3.2 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.7 1.4-3.1 3.1-3.1 1.7 0 3.1 1.4 3.1 3.1v2z"/></svg>
-          <input type="password" id="password" placeholder="Password" required />
-          <svg class="toggle-password" id="togglePass" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/></svg>
-        </div>
-        <button type="submit" class="login-btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="#111"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></svg>
-          Login
-        </button>
-      </form>
-      <div class="helper-pill">Enter ID and Password</div>
-    </div>
-
-    <div class="carton-box">
-      <div class="label-sticker">
-        <div class="sticker-header">
-          <div class="sticker-brand">
-            <strong>intertek</strong>
-            <span>Total Quality. Assured.</span>
-          </div>
-          <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
-            <path d="M38.8 33.2C35.6 38.5 29.8 42 23.2 42C13.2 42 5 33.8 5 23.8C5 13.8 13.2 5.6 23.2 5.6C33.2 5.6 41.4 13.8 41.4 23.8C41.4 25.5 41.2 27.1 40.7 28.6" stroke="#111" stroke-width="3.6" stroke-linecap="round"/>
-            <circle cx="39.8" cy="31.2" r="2.6" fill="#ffc700"/>
-            <circle cx="16.5" cy="15.2" r="2.7" fill="#ffc700"/>
-            <rect x="14.6" y="19.5" width="3.8" height="12.5" rx="1" fill="#111"/>
-            <path d="M21.2 32V19.5H24.8V21.5C25.6 20.1 27 19.2 28.8 19.2C31.6 19.2 33.3 21.1 33.3 24.2V32H29.5V25C29.5 23.3 28.7 22.4 27.3 22.4C25.9 22.4 25 23.4 25 25.1V32H21.2Z" fill="#111"/>
-          </svg>
-        </div>
-        <div class="sticker-body">
-          <table class="sticker-table">
-            <tr><td>CARTON NO:</td><td>49020</td></tr>
-            <tr><td>Department:</td><td>GP-Textile</td></tr>
-            <tr><td>Entry Date:</td><td>22-12-2026</td></tr>
-            <tr><td>Disposal Date:</td><td>22-06-2027</td></tr>
-            <tr><td>Description:</td><td>Document</td></tr>
-          </table>
-          <svg width="46" height="46" viewBox="0 0 24 24" fill="#111">
-            <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v3h-2v-3zm2 3h3v2h-3v-2zm3 2h3v3h-3v-3zm-5 1h2v2h-2v-2z"/>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <footer>
-    Design &amp; Developed by: <span style="color:#ffc700;">Md. Jakir Hossain</span>
-  </footer>
-
-  <script>
-    const togglePass = document.getElementById('togglePass');
-    const passwordInput = document.getElementById('password');
-
-    togglePass.addEventListener('click', function () {
-      const isPassword = passwordInput.getAttribute('type') === 'password';
-      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
-    });
-
-    document.getElementById('loginForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      window.location.href = 'dashboard.html';
-    });
-  </script>
+  <div class="glass-login-card">
+    <div class="qr-badge">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="#111"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v3h-2v-3zm2 3h3v2h-3v-2zm3 2h3v3h-3v-3zm-5 1h2v2h-2v-2z"/></svg>
+    </div>
+    <h2>Carton QR Scanner</h2>
+    <div class="yellow-divider"></div>
+    <form id="loginForm">
+      <div class="input-group">
+        <svg class="left-icon" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <input type="text" id="empId" placeholder="Employee ID" required />
+      </div>
+      <div class="input-group">
+        <svg class="left-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.8-2.2-5-5-5S7 3.2 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.7 1.4-3.1 3.1-3.1 1.7 0 3.1 1.4 3.1 3.1v2z"/></svg>
+        <input type="password" id="password" placeholder="Password" required />
+        <svg class="toggle-password" id="togglePass" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/></svg>
+      </div>
+      <button type="submit" class="login-btn">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="#111"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></svg>
+        Login
+      </button>
+    </form>
+    <div class="helper-pill">Enter ID and Password</div>
+  </div>
+  <script>
+    const togglePass = document.getElementById('togglePass');
+    const passwordInput = document.getElementById('password');
+    togglePass.addEventListener('click', () => {
+      passwordInput.setAttribute('type', passwordInput.getAttribute('type') === 'password' ? 'text' : 'password');
+    });
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.location.href = 'dashboard.html';
+    });
+  </script>
 </body>
 </html>
-
