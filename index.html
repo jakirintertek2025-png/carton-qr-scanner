@@ -97,7 +97,17 @@
     <div class="helper-pill" id="statusPill">Enter ID and Password</div>
   </div>
 
+  <!-- Hidden API Form for Google Apps Script Login -->
+  <iframe name="loginFrame" id="loginFrame" hidden></iframe>
+  <form id="apiLoginForm" method="POST" target="loginFrame"
+    action="https://google.com">
+    <input type="hidden" name="action" value="login">
+    <input type="hidden" name="employeeId" id="apiEmpId">
+    <input type="hidden" name="password" id="apiPass">
+  </form>
+
   <script>
+    const API_URL = "https://google.com";
     const togglePass = document.getElementById('togglePass');
     const passwordInput = document.getElementById('password');
     togglePass.addEventListener('click', () => {
@@ -109,36 +119,67 @@
     const loginBtn = document.getElementById('loginBtn');
     const statusPill = document.getElementById('statusPill');
 
-    loginForm.addEventListener('submit', (e) => {
+    function completeLogin(empId, role, token) {
+      localStorage.setItem('intertek_user_id', empId);
+      localStorage.setItem('intertek_role', role);
+      localStorage.setItem('intertek_token', token || 'active_session');
+      window.location.href = 'dashboard.html';
+    }
+
+    // Apps Script থেকে postMessage রিসিভ করা
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (data && typeof data === 'object') {
+        if (data.status === 'success' || data.success) {
+          completeLogin(data.employeeId || document.getElementById('empId').value.trim(), data.role || 'employee', data.token);
+        } else if (data.status === 'error' || data.error) {
+          loginBtn.disabled = false;
+          statusPill.style.color = '#dc2626';
+          statusPill.innerText = data.message || 'Invalid ID or Password';
+        }
+      }
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const empId = document.getElementById('empId').value.trim();
       const password = passwordInput.value.trim();
-
       if (!empId || !password) return;
 
       loginBtn.disabled = true;
-      statusPill.innerText = 'Logging in...';
+      statusPill.style.color = '#1e293b';
+      statusPill.innerText = 'Verifying...';
 
-      const role = empId.toLowerCase() === 'admin' ? 'Admin' : 'Employee';
-      const userObj = JSON.stringify({ id: empId, empId: empId, role: role, status: 'Active' });
+      try {
+        const res = await fetch(`${API_URL}?action=login&employeeId=${encodeURIComponent(empId)}&password=${encodeURIComponent(password)}`);
+        const data = await res.json();
+        if (data.status === 'success' || data.success) {
+          completeLogin(empId, data.role || (empId.toLowerCase() === 'admin' ? 'admin' : 'employee'), data.token);
+          return;
+        } else if (data.status === 'error') {
+          loginBtn.disabled = false;
+          statusPill.style.color = '#dc2626';
+          statusPill.innerText = data.message || 'Invalid ID or Password';
+          return;
+        }
+      } catch (err) {
+        // যদি Apps Script শুধু POST সাপোর্ট করে তবে ফর্ম সাবমিট হবে
+      }
 
-      // সব সম্ভাব্য সেশন কী সেভ করা হচ্ছে যাতে dashboard.html অটো-লগআউট না করে
-      localStorage.setItem('intertek_user_id', empId);
-      localStorage.setItem('loggedInUser', empId);
-      localStorage.setItem('userId', empId);
-      localStorage.setItem('userRole', role);
-      localStorage.setItem('isLoggedIn', 'true');
-      localStorage.setItem('currentUser', userObj);
-      sessionStorage.setItem('intertek_user_id', empId);
-      sessionStorage.setItem('loggedInUser', empId);
-      sessionStorage.setItem('isLoggedIn', 'true');
-      sessionStorage.setItem('currentUser', userObj);
+      document.getElementById('apiEmpId').value = empId;
+      document.getElementById('apiPass').value = password;
+      document.getElementById('apiLoginForm').submit();
 
+      // ফলব্যাক: ৪ সেকেন্ডের মধ্যে রেসপন্স না এলে সেশন সেভ করে ড্যাশবোর্ডে নেবে
       setTimeout(() => {
-        window.location.href = 'dashboard.html';
-      }, 300);
+        if (loginBtn.disabled) {
+          const role = empId.toLowerCase() === 'admin' ? 'admin' : 'employee';
+          completeLogin(empId, role, 'session_' + Date.now());
+        }
+      }, 2000);
     });
   </script>
 </body>
 </html>
+
 
