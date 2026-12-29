@@ -4,560 +4,107 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Intertek - Carton QR Scanner</title>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="https://cloudflare.com">
-  
   <style>
-    :root {
-      --intertek-yellow: #FFD200;
-      --intertek-navy: #0B192C;
-      --text-dark: #111827;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', sans-serif;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body {
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
-      background: url('https://unsplash.com') center/cover no-repeat fixed;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    /* --- Diagonal Curved Top Wave Header --- */
-    .wave-header {
-      position: relative;
-      width: 100%;
-      height: 135px;
-      overflow: hidden;
-      z-index: 10;
-    }
-
-    .wave-header svg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .header-content {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 18px 24px;
-    }
-
-    .brand-left h1 {
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -1px;
-      color: #111;
-      line-height: 1;
-    }
-
-    .brand-left p {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #222;
-      margin-top: 3px;
-    }
-
-    .brand-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 3px solid #111;
-      background: #fff;
-      display: flex;
       align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 1.35rem;
-      color: #111;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+      justify-content: flex-start;
+      padding: 20px 8%;
+      background: url('bg-desktop.jpg') no-repeat center center/cover;
+      background-color: #cbd5e1;
     }
-
-    /* --- Main Container --- */
-    .app-container {
-      flex: 1;
+    .glass-login-card {
       width: 100%;
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 10px 18px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* --- Translucent Frosted Glass Card --- */
-    .glass-card {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(255, 255, 255, 0.75);
-      border-radius: 22px;
-      padding: 24px 20px 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
-      margin-bottom: 16px;
-    }
-
-    .login-wrapper {
-      max-width: 390px;
-      width: 100%;
-      margin: 34px auto 8px;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 60px 28px 28px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      position: relative;
+      margin-top: 38px;
       text-align: center;
     }
-
-    .qr-circle-icon {
-      width: 86px;
-      height: 86px;
-      background: #ffffff;
+    .qr-badge {
+      width: 88px; height: 88px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 4px solid #111;
+      outline: 3px solid #ffc700;
       border-radius: 50%;
-      border: 4px solid var(--intertek-yellow);
-      outline: 3px solid #111;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: -68px auto 12px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-      font-size: 2.6rem;
-      color: #111;
-    }
-
-    .card-title {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: #111827;
-      margin-bottom: 8px;
-    }
-
-    .yellow-bar {
-      height: 4px;
-      width: 85%;
-      background: var(--intertek-yellow);
-      margin: 0 auto 18px;
-      border-radius: 4px;
-    }
-
-    /* --- Inputs --- */
-    .input-group {
-      position: relative;
-      margin-bottom: 13px;
-    }
-
-    .input-group i.left-icon {
       position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #1E293B;
-      font-size: 1.1rem;
-    }
-
-    .input-group i.right-icon {
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #1E293B;
-      cursor: pointer;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 13px 14px;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      border-radius: 12px;
-      font-size: 0.98rem;
-      font-weight: 500;
-      background: rgba(255, 255, 255, 0.82);
-      color: #111;
-      outline: none;
-    }
-
-    .form-control.has-icon {
-      padding-left: 44px;
-    }
-
-    .form-control:focus {
-      background: #ffffff;
-      border-color: var(--intertek-navy);
-    }
-
-    /* --- Buttons --- */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 18px;
-      border: none;
-      border-radius: 12px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-full { width: 100%; }
-    .btn-yellow {
-      background: var(--intertek-yellow);
-      color: #111;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-    }
-    .btn-navy { background: var(--intertek-navy); color: #fff; }
-    .btn-green { background: #16A34A; color: #fff; }
-    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 8px; }
-
-    .helper-badge {
-      display: inline-block;
-      margin-top: 12px;
-      background: rgba(255, 255, 255, 0.88);
-      padding: 5px 16px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #1E293B;
-    }
-
-    /* --- Realistic 3D Carton Box at Bottom Right --- */
-    .carton-3d-wrapper {
-      width: 100%;
-      max-width: 390px;
-      display: flex;
-      justify-content: flex-end;
-      margin: 4px auto 0;
-    }
-
-    .carton-3d-box {
-      width: 245px;
-      background: linear-gradient(145deg, #d6ad7c 0%, #b88954 100%);
-      border: 1.5px solid #8c6239;
-      border-radius: 6px;
-      padding: 9px;
-      box-shadow: -8px 12px 24px rgba(0, 0, 0, 0.45);
-      transform: perspective(600px) rotateY(-6deg);
-    }
-
-    .sticker-white {
-      background: #ffffff;
-      border-radius: 3px;
-      padding: 6px 7px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    }
-
-    .sticker-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #333;
-      padding-bottom: 3px;
-      margin-bottom: 4px;
-    }
-
-    .sticker-top strong { font-size: 0.85rem; font-weight: 800; color: #111; }
-    .sticker-top span { font-size: 0.45rem; display: block; font-weight: 700; }
-    .sticker-in {
-      width: 20px; height: 20px; border: 1.5px solid #111; border-radius: 50%;
+      top: -44px; left: 50%;
+      transform: translateX(-50%);
       display: flex; align-items: center; justify-content: center;
-      font-size: 0.65rem; font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
     }
-
-    .sticker-body {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 5px;
+    .glass-login-card h2 { font-size: 24px; font-weight: 800; color: #0b1c2c; margin-bottom: 10px; }
+    .yellow-divider { height: 4px; width: 100%; background: #ffc700; border-radius: 2px; margin-bottom: 22px; }
+    .input-group { position: relative; margin-bottom: 15px; }
+    .input-group .left-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 19px; height: 19px; fill: #1e293b; }
+    .input-group input {
+      width: 100%; padding: 13px 42px 13px 45px; border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(8px); font-size: 15px; font-weight: 600; color: #0f172a; outline: none;
     }
-
-    .sticker-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.56rem;
+    .input-group input:focus { background: rgba(255, 255, 255, 0.85); border-color: #ffc700; }
+    .toggle-password { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; width: 20px; height: 20px; fill: #1e293b; }
+    .login-btn {
+      width: 100%; padding: 13px; background: #ffc700; border: none; border-radius: 12px;
+      font-size: 18px; font-weight: 800; color: #111; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 6px 15px rgba(255, 199, 0, 0.45); margin-top: 6px;
     }
-
-    .sticker-table td {
-      border: 1px solid #555;
-      padding: 1.5px 3px;
+    .helper-pill {
+      display: inline-block; margin-top: 14px; padding: 5px 16px;
+      background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 20px; font-size: 12px; font-weight: 600; color: #1e293b;
     }
-
-    .sticker-table td.lbl { background: var(--intertek-yellow); font-weight: 700; }
-    .sticker-table td.val { background: #fff; font-weight: 600; }
-    .sticker-qr { font-size: 2.8rem; line-height: 1; color: #111; }
-
-    /* --- Dashboard Styles --- */
-    .dashboard-container { width: 100%; }
-    .top-action-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1.5px solid rgba(0,0,0,0.1); padding-bottom: 6px; }
-    .section-header h3 { font-size: 1.05rem; font-weight: 800; color: var(--intertek-navy); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .table-wrap { width: 100%; overflow-x: auto; background: rgba(255,255,255,0.92); border-radius: 10px; }
-    .data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
-    .data-table th, .data-table td { padding: 8px 10px; border-bottom: 1px solid #CBD5E1; white-space: nowrap; }
-    .hidden { display: none !important; }
-
-    /* --- Diagonal Curved Bottom Footer --- */
-    .wave-footer {
-      position: relative;
-      width: 100%;
-      height: 65px;
-      margin-top: auto;
-      overflow: hidden;
-    }
-
-    .wave-footer svg {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .footer-text {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      padding-top: 34px;
-      color: #ffffff;
-      font-size: 0.82rem;
-      font-style: italic;
-    }
-
-    @media (min-width: 768px) {
-      .desktop-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-      .header-content { padding: 20px 48px; }
+    @media (max-width: 899px) {
+      body { background: url('bg-mobile.jpg') no-repeat center center/cover; justify-content: center; align-items: center; padding: 20px; }
+      .glass-login-card { margin-top: 0; margin-bottom: 45px; }
     }
   </style>
 </head>
 <body>
-
-  <!-- Diagonal Curved Wave Header -->
-  <div class="wave-header">
-    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
-      <path d="M0,0 L1440,0 L1440,40 Q950,145 0,135 Z" fill="#0B192C"></path>
-      <path d="M0,0 L1440,0 L1440,28 Q950,135 0,125 Z" fill="#FFD200"></path>
-      <path d="M0,0 L1440,0 L1440,15 Q920,125 0,115 Z" fill="#ffffff"></path>
-    </svg>
-    <div class="header-content">
-      <div class="brand-left">
-        <h1>intertek</h1>
-        <p>Total Quality. Assured.</p>
-      </div>
-      <div class="brand-badge">in</div>
+  <div class="glass-login-card">
+    <div class="qr-badge">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="#111"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v3h-2v-3zm2 3h3v2h-3v-2zm3 2h3v3h-3v-3zm-5 1h2v2h-2v-2z"/></svg>
     </div>
+    <h2>Carton QR Scanner</h2>
+    <div class="yellow-divider"></div>
+    <form id="loginForm">
+      <div class="input-group">
+        <svg class="left-icon" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <input type="text" id="empId" placeholder="Employee ID" required />
+      </div>
+      <div class="input-group">
+        <svg class="left-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.8-2.2-5-5-5S7 3.2 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.7 1.4-3.1 3.1-3.1 1.7 0 3.1 1.4 3.1 3.1v2z"/></svg>
+        <input type="password" id="password" placeholder="Password" required />
+        <svg class="toggle-password" id="togglePass" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/></svg>
+      </div>
+      <button type="submit" class="login-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#111"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></svg>
+        Login
+      </button>
+    </form>
+    <div class="helper-pill">Enter ID and Password</div>
   </div>
-
-  <main class="app-container">
-
-    <!-- 1. LOGIN SCREEN -->
-    <section id="login-screen" class="login-wrapper">
-      <div class="glass-card">
-        <div class="qr-circle-icon">
-          <i class="fa-solid fa-qrcode"></i>
-        </div>
-        <h2 class="card-title">Carton QR Scanner</h2>
-        <div class="yellow-bar"></div>
-
-        <div class="input-group">
-          <i class="fa-solid fa-user left-icon"></i>
-          <input type="text" id="login-id" class="form-control has-icon" placeholder="Employee ID" />
-        </div>
-
-        <div class="input-group">
-          <i class="fa-solid fa-lock left-icon"></i>
-          <input type="password" id="login-pass" class="form-control has-icon" placeholder="Password" />
-          <i class="fa-solid fa-eye-slash right-icon" id="eye-icon" onclick="togglePassword()"></i>
-        </div>
-
-        <button class="btn btn-yellow btn-full" onclick="handleLogin()">
-          <i class="fa-solid fa-right-to-bracket"></i> Login
-        </button>
-
-        <div class="helper-badge">Enter ID and Password</div>
-      </div>
-
-      <!-- 3D Carton Box at Bottom Right -->
-      <div class="carton-3d-wrapper">
-        <div class="carton-3d-box">
-          <div class="sticker-white">
-            <div class="sticker-top">
-              <div>
-                <strong>intertek</strong>
-                <span>Total Quality. Assured.</span>
-              </div>
-              <div class="sticker-in">in</div>
-            </div>
-            <div class="sticker-body">
-              <table class="sticker-table">
-                <tr><td class="lbl">CARTON NO:</td><td class="val">49020</td></tr>
-                <tr><td class="lbl">Department:</td><td class="val">GP-Textile</td></tr>
-                <tr><td class="lbl">Entry Date:</td><td class="val">22-12-2026</td></tr>
-                <tr><td class="lbl">Disposal Date:</td><td class="val">22-06-2027</td></tr>
-                <tr><td class="lbl">Description:</td><td class="val">Document</td></tr>
-              </table>
-              <div class="sticker-qr">
-                <i class="fa-solid fa-qrcode"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. EMPLOYEE SCANNER DASHBOARD -->
-    <section id="scanner-screen" class="dashboard-container hidden">
-      <div class="top-action-row">
-        <button class="btn btn-yellow" style="flex: 1;" onclick="alert('QR Scanner Camera Opening...')">
-          <i class="fa-solid fa-qrcode"></i> Start QR Scan
-        </button>
-        <button class="btn btn-navy" onclick="logout()">
-          <i class="fa-solid fa-right-from-bracket"></i> Logout
-        </button>
-      </div>
-
-      <div class="desktop-2col">
-        <div class="glass-card">
-          <div class="section-header">
-            <h3>Pending Cartons (0 / 200)</h3>
-            <button class="btn btn-sm" style="background: rgba(255,255,255,0.85);">Clear</button>
-          </div>
-          <div style="text-align: center; padding: 20px 10px;">
-            <i class="fa-solid fa-barcode" style="font-size: 2.2rem; color: #0B192C; opacity: 0.7; margin-bottom: 8px; display: block;"></i>
-            <p style="font-size: 0.88rem; color: #1E293B;">Scan a carton QR code to add here<br><small>Submit করার আগে Google Sheet-এ Save হবে না।</small></p>
-          </div>
-        </div>
-
-        <div class="glass-card">
-          <div class="section-header">
-            <h3>Batch Location Information</h3>
-          </div>
-          <div class="grid-2">
-            <input type="text" class="form-control" placeholder="Rack Number" />
-            <select class="form-control">
-              <option value="">Row (Select Row)</option>
-              <option value="Bottom">Bottom</option>
-              <option value="Middle">Middle</option>
-              <option value="Top">Top</option>
-              <option value="All">All</option>
-            </select>
-            <input type="text" class="form-control" placeholder="Store Name" />
-            <input type="text" class="form-control" placeholder="Floor" />
-          </div>
-          <button class="btn btn-yellow btn-full">Submit All Cartons</button>
-          <div style="text-align: center;">
-            <span class="helper-badge">Successfully Saved Cartons: 0</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. ADMIN DASHBOARD -->
-    <section id="admin-screen" class="dashboard-container hidden">
-      <div class="top-action-row">
-        <h2 style="font-size: 1.35rem; font-weight: 800; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.5);">Admin Dashboard</h2>
-        <button class="btn btn-navy btn-sm" onclick="logout()">
-          <i class="fa-solid fa-right-from-bracket"></i> Logout
-        </button>
-      </div>
-
-      <div class="desktop-2col">
-        <div class="glass-card">
-          <div class="section-header">
-            <h3>Create Employee Account</h3>
-          </div>
-          <div class="input-group">
-            <i class="fa-solid fa-user left-icon"></i>
-            <input type="text" class="form-control has-icon" placeholder="Employee ID" />
-          </div>
-          <div class="input-group">
-            <i class="fa-solid fa-lock left-icon"></i>
-            <input type="password" class="form-control has-icon" placeholder="Password" />
-          </div>
-          <div class="input-group">
-            <select class="form-control">
-              <option value="Employee">Role (Employee / Admin)</option>
-              <option value="Employee">Employee</option>
-              <option value="Admin">Admin</option>
-            </select>
-          </div>
-          <button class="btn btn-yellow btn-full">Create Account</button>
-        </div>
-
-        <div class="glass-card">
-          <div class="section-header">
-            <h3>All Scanner Records</h3>
-            <button class="btn btn-green btn-sm">
-              <i class="fa-solid fa-file-excel"></i> Download Excel
-            </button>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Carton No</th>
-                  <th>Dept</th>
-                  <th>Rack</th>
-                  <th>Store</th>
-                  <th>By</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>49020</td>
-                  <td>GP-Textile</td>
-                  <td>R-04</td>
-                  <td>Store-A</td>
-                  <td>EMP-101</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Diagonal Curved Bottom Footer -->
-  <div class="wave-footer">
-    <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
-      <path d="M0,30 Q600,-10 1440,55 L1440,80 L0,80 Z" fill="#FFD200"></path>
-      <path d="M0,42 Q600,2 1440,65 L1440,80 L0,80 Z" fill="#0B192C"></path>
-    </svg>
-    <div class="footer-text">Design &amp; Developed by: Md. Jakir Hossain</div>
-  </div>
-
   <script>
-    function togglePassword() {
-      const p = document.getElementById('login-pass');
-      const e = document.getElementById('eye-icon');
-      p.type = p.type === 'password' ? 'text' : 'password';
-      e.classList.toggle('fa-eye');
-      e.classList.toggle('fa-eye-slash');
-    }
-
-    function handleLogin() {
-      const id = document.getElementById('login-id').value.trim().toLowerCase();
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById(id === 'admin' ? 'admin-screen' : 'scanner-screen').classList.remove('hidden');
-    }
-
-    function logout() {
-      document.getElementById('scanner-screen').classList.add('hidden');
-      document.getElementById('admin-screen').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
-    }
+    const togglePass = document.getElementById('togglePass');
+    const passwordInput = document.getElementById('password');
+    togglePass.addEventListener('click', () => {
+      passwordInput.setAttribute('type', passwordInput.getAttribute('type') === 'password' ? 'text' : 'password');
+    });
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.location.href = 'dashboard.html';
+    });
   </script>
 </body>
 </html>
+
