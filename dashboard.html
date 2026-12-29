@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intertek - Carton QR Scanner Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="brand-logo">
+        <h1>intertek</h1>
+        <span>Total Quality. Assured.</span>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-title">Carton QR Scanner</div>
+    </div>
+    <div class="nav-actions">
+      <div class="admin-badge"><span class="dot-yellow"></span> Admin</div>
+      <button class="logout-btn" onclick="window.location.href='index.html'">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="top-grid">
+      <div class="card">
+        <div class="card-header"><div class="card-title">QR Code Scanner</div></div>
+        <div class="scanner-box" id="reader">
+          <div class="scanner-frame"><div class="scan-line"></div></div>
+        </div>
+        <button class="btn-yellow" id="startScanBtn">Start QR Scan</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Pending Cartons</div>
+          <div class="badge-group">
+            <span class="pill-dark" id="pendingCount">Pending: 1 / 200</span>
+            <button class="btn-outline" id="clearPendingBtn">Clear Pending Cartons</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Carton ID</th>
+                <th>Department</th>
+                <th>Entry Date</th>
+                <th>Disposal Date</th>
+                <th>Description</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="pendingTableBody">
+              <tr>
+                <td>49020</td>
+                <td>GP-Textile</td>
+                <td>22-12-2026</td>
+                <td>22-06-2027</td>
+                <td>Document</td>
+                <td><button class="btn-remove" onclick="this.closest('tr').remove(); updatePendingCount();">Remove</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="location-box">
+          <h4>Batch Location Information</h4>
+          <div class="location-inputs">
+            <input type="text" id="rackInput" placeholder="Rack Number (e.g. R-04)" />
+            <input type="text" id="rowInput" placeholder="Shelf/Row (e.g. Row 2)" />
+            <input type="text" id="storeInput" placeholder="Store Name (e.g. Main Warehouse)" />
+            <input type="text" id="floorInput" placeholder="Floor (e.g. Ground Floor)" />
+          </div>
+        </div>
+        <div class="submit-row">
+          <button class="btn-submit-carton" id="submitCartonsBtn">Submit All Cartons</button>
+          <span class="saved-badge" id="savedCountBadge">Successfully Saved Cartons: 1</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Admin Dashboard &amp; Records</div></div>
+      <div class="admin-grid">
+        <div class="sub-card">
+          <h4>Create Employee Account</h4>
+          <div class="three-col-input">
+            <input type="text" placeholder="Staff ID" />
+            <input type="password" placeholder="Password" />
+            <select>
+              <option value="">Role (Staff/Admin)</option>
+              <option value="staff">Staff</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button class="btn-navy">Create Account</button>
+        </div>
+
+        <div class="sub-card">
+          <h4>Update Employee Status</h4>
+          <div class="two-col-input">
+            <input type="text" placeholder="Staff ID" />
+            <select>
+              <option value="">Status (Active/Inactive)</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+          <button class="btn-navy">Update Status</button>
+        </div>
+
+        <div class="sub-card records-full-width">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <h4 style="margin:0;">All Scanner Records</h4>
+            <div class="badge-group">
+              <button class="btn-outline" onclick="location.reload()">Refresh</button>
+              <button class="btn-outline" id="copyDataBtn">Copy Data</button>
+              <button class="btn-outline" id="downloadExcelBtn">Download Excel</button>
+            </div>
+          </div>
+          <div class="table-responsive" style="margin-bottom:0;">
+            <table id="recordsTable" style="min-width: 780px;">
+              <thead>
+                <tr>
+                  <th>Carton ID</th>
+                  <th>Department</th>
+                  <th>Entry Date</th>
+                  <th>Disposal Date</th>
+                  <th>Rack</th>
+                  <th>Row</th>
+                  <th>Store</th>
+                  <th>Floor</th>
+                  <th>Scanned By</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTableBody">
+                <tr>
+                  <td>49020</td>
+                  <td>GP-Textile</td>
+                  <td>22-12-2026</td>
+                  <td>22-06-2027</td>
+                  <td>R-04</td>
+                  <td>12</td>
+                  <td>Main Store</td>
+                  <td>Ground</td>
+                  <td>Admin</td>
+                  <td>2026-12-28 04:30 PM</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Design &amp; Developed by: <span style="color:#ffc700;">Md. Jakir Hossain</span></footer>
+
+  <script src="https://unpkg.com" type="text/javascript"></script>
+  <script src="app.js"></script>
+</body>
+</html>
