@@ -1,102 +1,256 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Intertek - Carton QR Scanner</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow-x: hidden;
-      background: linear-gradient(rgba(255,255,255,0.18), rgba(255,255,255,0.18)),
-                  url('bg-desktop.jpg') no-repeat center center/cover;
-      background-color: #cbd5e1;
-    }
-    .top-wave { position: absolute; top: 0; left: 0; width: 100%; height: 95px; z-index: 1; pointer-events: none; }
-    header {
-      position: relative; z-index: 2;
-      display: flex; justify-content: space-between; align-items: flex-start;
-      padding: 16px 20px 5px;
-    }
-    .brand-left h1 { font-size: 28px; font-weight: 800; color: #111; letter-spacing: -1px; line-height: 1; }
-    .brand-left p { font-size: 10px; font-weight: 700; color: #222; margin-top: 2px; }
-    .brand-right-circle {
-      width: 44px; height: 44px; background: #fff; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-    }
-    main {
-      position: relative; z-index: 2; flex: 1;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 10px 16px; gap: 18px; max-width: 1200px; width: 100%; margin: 0 auto;
-    }
-    .glass-login-card {
-      width: 100%; max-width: 350px;
-      background: rgba(255, 255, 255, 0.48);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-radius: 20px; padding: 44px 20px 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      position: relative; margin-top: 30px; text-align: center;
-    }
-    .qr-badge {
-      width: 68px; height: 68px; background: #fff;
-      border: 3.5px solid #111; outline: 3px solid #ffc700; border-radius: 50%;
-      position: absolute; top: -34px; left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .glass-login-card h2 { font-size: 20px; font-weight: 800; color: #0b1c2c; margin-bottom: 6px; }
-    .yellow-divider { height: 3.5px; width: 100%; background: #ffc700; border-radius: 2px; margin-bottom: 14px; }
-    .input-group { position: relative; margin-bottom: 10px; }
-    .input-group .left-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; fill: #1e293b; }
-    .input-group input {
-      width: 100%; padding: 10px 36px 10px 38px; border-radius: 10px;
-      border: 1.5px solid rgba(255,255,255,0.85); background: rgba(255,255,255,0.8);
-      font-size: 14px; font-weight: 600; color: #0f172a; outline: none;
-    }
-    .toggle-password { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; width: 18px; height: 18px; fill: #1e293b; }
-    .login-btn {
-      width: 100%; padding: 10px; background: #ffc700; border: none; border-radius: 10px;
-      font-size: 16px; font-weight: 800; color: #111; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px;
-    }
-    .helper-pill {
-      display: inline-block; margin-top: 10px; padding: 4px 14px;
-      background: rgba(255,255,255,0.85); border-radius: 20px; font-size: 11px; font-weight: 600; color: #1e293b;
-    }
-    .carton-box {
-      background: #deb887; border: 2px solid #b58d5b; border-radius: 8px;
-      padding: 10px; width: 100%; max-width: 290px; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-    }
-    .label-sticker { background: #fff; padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; }
-    .sticker-header {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1.5px solid #111; padding-bottom: 4px; margin-bottom: 5px;
-    }
-    .sticker-brand strong { font-size: 15px; color: #111; display: block; line-height: 1; }
-    .sticker-brand span { font-size: 7.5px; font-weight: 700; color: #222; }
-    .sticker-body { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .sticker-table { width: 100%; border-collapse: collapse; font-size: 9.5px; }
-    .sticker-table td { border: 1px solid #333; padding: 2px 4px; font-weight: 700; }
-    .sticker-table td:first-child { background: #ffc700; width: 48%; }
-    footer {
-      position: relative; z-index: 2; background: #0b1c2c; color: #fff;
-      text-align: center; padding: 9px 15px; font-size: 11px; font-style: italic;
-      border-top: 3px solid #ffc700;
-    }
-    @media (min-width: 850px) {
-      header { padding: 22px 50px; }
-      main { flex-direction: row; justify-content: space-between; align-items: center; padding: 20px 60px; }
-      .glass-login-card { max-width: 390px; padding: 52px 26px 24px; }
-      .carton-box { align-self: flex-end; max-width: 320px; }
-      footer { text-align: right; padding: 11px 25px; }
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intertek - Carton QR Scanner</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow-x: hidden;
+      background: linear-gradient(rgba(255,255,255,0.25), rgba(255,255,255,0.25)),
+                  url('bg-desktop.jpg') no-repeat center center/cover;
+      background-color: #cbd5e1;
+    }
+    .top-wave {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 95px;
+      z-index: 1;
+      pointer-events: none;
+    }
+    header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 18px 22px 5px;
+    }
+    .brand-left h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+    .brand-left p {
+      font-size: 10px;
+      font-weight: 700;
+      color: #222;
+      margin-top: 2px;
+    }
+    .brand-right-circle {
+      width: 44px;
+      height: 44px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    main {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      gap: 18px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .glass-login-card {
+      width: 100%;
+      max-width: 350px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 44px 20px 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      position: relative;
+      margin-top: 30px;
+      text-align: center;
+    }
+    .qr-badge {
+      width: 68px;
+      height: 68px;
+      background: #fff;
+      border: 3.5px solid #111;
+      outline: 3px solid #ffc700;
+      border-radius: 50%;
+      position: absolute;
+      top: -34px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .glass-login-card h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0b1c2c;
+      margin-bottom: 6px;
+    }
+    .yellow-divider {
+      height: 3.5px;
+      width: 100%;
+      background: #ffc700;
+      border-radius: 2px;
+      margin-bottom: 14px;
+    }
+    .input-group {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .input-group .left-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      fill: #1e293b;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 10px 36px 10px 38px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.85);
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      outline: none;
+    }
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+      fill: #1e293b;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 10px;
+      background: #ffc700;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #111;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .helper-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 14px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .carton-box {
+      background: #deb887;
+      border: 2px solid #b58d5b;
+      border-radius: 8px;
+      padding: 10px;
+      width: 100%;
+      max-width: 290px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+    .label-sticker {
+      background: #fff;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+    }
+    .sticker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #111;
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+    }
+    .sticker-brand strong {
+      font-size: 15px;
+      color: #111;
+      display: block;
+      line-height: 1;
+    }
+    .sticker-brand span {
+      font-size: 7.5px;
+      font-weight: 700;
+      color: #222;
+    }
+    .sticker-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .sticker-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5px;
+    }
+    .sticker-table td {
+      border: 1px solid #333;
+      padding: 2px 4px;
+      font-weight: 700;
+    }
+    .sticker-table td:first-child {
+      background: #ffc700;
+      width: 48%;
+    }
+    footer {
+      position: relative;
+      z-index: 2;
+      background: #0b1c2c;
+      color: #fff;
+      text-align: center;
+      padding: 9px 15px;
+      font-size: 11px;
+      font-style: italic;
+      border-top: 3px solid #ffc700;
+    }
+    @media (min-width: 850px) {
+      header { padding: 22px 50px; }
+      main { flex-direction: row; justify-content: space-between; align-items: center; padding: 20px 60px; }
+      .glass-login-card { max-width: 390px; padding: 52px 26px 24px; }
+      .carton-box { align-self: flex-end; max-width: 320px; }
+      footer { text-align: right; padding: 11px 25px; }
+    }
+  </style>
 </head>
 <body>
   <svg class="top-wave" viewBox="0 0 1440 150" preserveAspectRatio="none">
@@ -168,31 +322,32 @@
             <tr><td>Disposal Date:</td><td>22-06-2027</td></tr>
             <tr><td>Description:</td><td>Document</td></tr>
           </table>
-   <svg width="46" height="46" viewBox="0 0 24 24" fill="#111">
-            <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v3h-2v-3zm2 3h3v2h-3v-2zm3 2h3v3h-3v-3zm-5 1h2v2h-2v-2z"/>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </main>
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="#111">
+            <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v3h-2v-3zm2 3h3v2h-3v-2zm3 2h3v3h-3v-3zm-5 1h2v2h-2v-2z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </main>
 
-  <footer>
-    Design &amp; Developed by: <span style="color:#ffc700;">Md. Jakir Hossain</span>
-  </footer>
+  <footer>
+    Design &amp; Developed by: <span style="color:#ffc700;">Md. Jakir Hossain</span>
+  </footer>
 
-  <script>
-    const togglePass = document.getElementById('togglePass');
-    const passwordInput = document.getElementById('password');
+  <script>
+    const togglePass = document.getElementById('togglePass');
+    const passwordInput = document.getElementById('password');
 
-    togglePass.addEventListener('click', function () {
-      const isPassword = passwordInput.getAttribute('type') === 'password';
-      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
-    });
+    togglePass.addEventListener('click', function () {
+      const isPassword = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+    });
 
-    document.getElementById('loginForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      window.location.href = 'dashboard.html';
-    });
-  </script>
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      window.location.href = 'dashboard.html';
+    });
+  </script>
 </body>
 </html>
+
