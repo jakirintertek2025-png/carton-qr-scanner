@@ -1,1 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intertek - Carton QR Scanner</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    html, body { height: 100%; width: 100%; overflow: hidden; }
+    body {
+      display: flex; align-items: center; justify-content: flex-start; padding: 20px 8%;
+      background-image: url('bg-desktop.jpg'), url('bg-desktop.png');
+      background-repeat: no-repeat; background-position: center center; background-size: 100% 100%;
+    }
+    .glass-login-card {
+      width: 100%; max-width: 360px; background: rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: 20px; padding: 42px 22px 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22); border: 1.5px solid rgba(255, 255, 255, 0.8);
+      position: relative; text-align: center;
+    }
+    .qr-badge {
+      width: 68px; height: 68px; background: #fff; border: 3px solid #111; outline: 3px solid #ffc700;
+      border-radius: 50%; position: absolute; top: -34px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .glass-login-card h2 { font-size: 20px; font-weight: 800; color: #0b1c2c; margin-bottom: 6px; }
+    .yellow-divider { height: 3.5px; width: 100%; background: #ffc700; border-radius: 2px; margin-bottom: 12px; }
+    .input-group { position: relative; margin-bottom: 9px; }
+    .input-group .left-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; fill: #1e293b; }
+    .input-group input {
+      width: 100%; padding: 9px 34px 9px 36px; border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85); background: rgba(255, 255, 255, 0.75);
+      font-size: 14px; font-weight: 600; color: #0f172a; outline: none;
+    }
+    .toggle-password { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; width: 17px; height: 17px; fill: #1e293b; }
+    .login-btn {
+      width: 100%; padding: 10px; background: #ffc700; border: none; border-radius: 10px;
+      font-size: 16px; font-weight: 800; color: #111; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px;
+    }
+    .login-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .helper-pill {
+      display: inline-block; margin-top: 9px; padding: 4px 12px;
+      background: rgba(255, 255, 255, 0.88); border-radius: 20px;
+      font-size: 11.5px; font-weight: 700; color: #1e293b;
+    }
+    @media screen and (max-width: 900px) {
+      body { background-image: url('bg-mobile.jpg'), url('bg-mobile.png'); background-size: 100% 100%; justify-content: center; align-items: center; padding: 12px; }
+      .glass-login-card { width: 82%; max-width: 300px; padding: 34px 16px 14px; margin-top: 25px; }
+      .qr-badge { width: 56px; height: 56px; top: -28px; }
+      .qr-badge svg { width: 30px; height: 30px; }
+      .glass-login-card h2 { font-size: 17.5px; }
+      .input-group { margin-bottom: 8px; }
+      .input-group input { padding: 8px 30px 8px 32px; font-size: 13px; }
+      .login-btn { padding: 8px; font-size: 14.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glass-login-card">
+    <div class="qr-badge">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="#111">
+        <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v3h-2v-3zm2 3h3v2h-3v-2zm3 2h3v3h-3v-3zm-5 1h2v2h-2v-2z"/>
+      </svg>
+    </div>
 
+    <h2>Carton QR Scanner</h2>
+    <div class="yellow-divider"></div>
+
+    <form id="loginForm">
+      <div class="input-group">
+        <svg class="left-icon" viewBox="0 0 24 24">
+          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+        </svg>
+        <input type="text" id="empId" placeholder="Employee ID" required />
+      </div>
+
+      <div class="input-group">
+        <svg class="left-icon" viewBox="0 0 24 24">
+          <path d="M18 8h-1V6c0-2.8-2.2-5-5-5S7 3.2 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.7 1.4-3.1 3.1-3.1 1.7 0 3.1 1.4 3.1 3.1v2z"/>
+        </svg>
+        <input type="password" id="password" placeholder="Password" required />
+        <svg class="toggle-password" id="togglePass" viewBox="0 0 24 24">
+          <path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/>
+        </svg>
+      </div>
+
+      <button type="submit" class="login-btn" id="loginBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#111">
+          <path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/>
+        </svg>
+        Login
+      </button>
+    </form>
+
+    <div class="helper-pill" id="statusPill">Enter ID and Password</div>
+  </div>
+
+  <!-- Hidden API Form (Same as old.html) -->
+  <iframe name="apiFrame" id="apiFrame" hidden></iframe>
+  <form id="apiForm" method="POST" target="apiFrame"
+    action="https://script.google.com/macros/s/AKfycbzrEfMfTcn02IZPl1fsdAkXZX1y3mUSE2680xb3XkpGYearVD38H-lxNW4Fx64Zhdzw/exec">
+    <input type="hidden" name="action" value="login">
+    <input type="hidden" name="employeeId" id="formID">
+    <input type="hidden" name="password" id="formPassword">
+  </form>
+
+  <script>
+    const togglePass = document.getElementById('togglePass');
+    const passwordInput = document.getElementById('password');
+    togglePass.addEventListener('click', () => {
+      passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+    });
+
+    const loginBtn = document.getElementById('loginBtn');
+    const statusPill = document.getElementById('statusPill');
+    let loginTimer = null;
+
+    window.addEventListener('message', function(event) {
+      const msg = event.data;
+      if (!msg || msg.type !== 'CARTON_API') return;
+
+      if (loginTimer) clearTimeout(loginTimer);
+      const data = msg.data || {};
+      loginBtn.disabled = false;
+
+      if (data.ok) {
+        localStorage.setItem('intertek_token', data.token);
+        localStorage.setItem('intertek_name', data.name);
+        localStorage.setItem('intertek_role', data.role);
+        statusPill.innerText = 'Login successful!';
+        window.location.replace('dashboard.html');
+      } else {
+        statusPill.style.color = '#dc2626';
+        statusPill.innerText = data.error || 'Login failed';
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('empId').value.trim();
+      const pass = passwordInput.value;
+      if (!id || !pass) return;
+
+      loginBtn.disabled = true;
+      statusPill.style.color = '#1e293b';
+      statusPill.innerText = 'Checking login...';
+
+      document.getElementById('formID').value = id;
+      document.getElementById('formPassword').value = pass;
+      document.getElementById('apiForm').submit();
+
+      loginTimer = setTimeout(() => {
+        loginBtn.disabled = false;
+        statusPill.style.color = '#dc2626';
+        statusPill.innerText = 'Server timeout. Try again.';
+      }, 15000);
+    });
+  </script>
+</body>
+</html>
