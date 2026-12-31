@@ -975,23 +975,59 @@ function loadScans() {
 // DISPLAY SCAN RECORDS
 function displayScans(records) {
   const tbody = document.getElementById("scanRows");
+  const title = document.querySelector("#recordsPanel .sectionTitle");
+
+  if (!tbody) return;
+
   tbody.innerHTML = "";
-  allScanRecords = records || [];
 
+  // Admin সব Record দেখবে
+  // Employee শুধু নিজের Record দেখবে
+  let filteredRecords = records || [];
+
+  const isAdmin =
+    String(userRole || "").trim().toLowerCase() === "admin";
+
+  if (!isAdmin) {
+    const currentUser =
+      String(employeeName || "").trim().toLowerCase();
+
+    filteredRecords = filteredRecords.filter(record => {
+      const scannedBy =
+        String(record[9] || "").trim().toLowerCase();
+
+      return scannedBy === currentUser;
+    });
+  }
+
+  // Dashboard Title
+  if (title) {
+    title.textContent = isAdmin
+      ? "All Scanner Records"
+      : "My Scanner Records";
+  }
+
+  // Copy & Excel-এর জন্য Filter করা Record
+  allScanRecords = filteredRecords;
+
+  // Record Count
   document.getElementById("scanStatus").innerText =
-    "Total records: " + allScanRecords.length;
+    "Total records: " + filteredRecords.length;
 
-  if (!allScanRecords.length) {
-    tbody.innerHTML = "<tr><td colspan='11'>No scan records found</td></tr>";
+  // কোনো Record না থাকলে
+  if (!filteredRecords.length) {
+    tbody.innerHTML =
+      "<tr><td colspan='11'>No scan records found</td></tr>";
     return;
   }
 
-  allScanRecords.forEach(record => {
+  // Table-এ Record দেখাবে
+  filteredRecords.forEach(record => {
     const tr = document.createElement("tr");
 
     for (let i = 0; i < 11; i++) {
       const td = document.createElement("td");
-      td.textContent = record[i] || "";
+      td.textContent = record[i] ?? "";
       tr.appendChild(td);
     }
 
